@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Orchid Signature Cleaning</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0F1117;color:#F1F5F9;font-size:14px;}
+.app{display:flex;height:100vh;}
+.sidebar{width:215px;min-width:215px;background:#161B27;border-right:1px solid #1E2535;display:flex;flex-direction:column;padding:16px 0;overflow-y:auto;}
+.logo{padding:0 16px 16px;border-bottom:1px solid #1E2535;margin-bottom:8px;}
+.logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#4ADE80,#22C55E);display:flex;align-items:center;justify-content:center;margin-bottom:7px;font-size:19px;}
+.logo-name{font-size:13px;font-weight:700;color:#fff;}
+.logo-sub{font-size:11px;color:#94A3B8;}
+.nav-sec{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#64748B;padding:12px 16px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:#CBD5E1;font-size:13px;border:none;background:none;width:100%;text-align:left;border-right:2px solid transparent;transition:all .15s;font-family:inherit;}
+.nav-item:hover{background:#1E2535;color:#fff;}
+.nav-item.active{background:rgba(74,222,128,.1);color:#4ADE80;font-weight:600;border-right-color:#4ADE80;}
+.sidebar-footer{padding:12px 14px;border-top:1px solid #1E2535;margin-top:auto;display:flex;flex-direction:column;gap:6px;}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{background:#161B27;border-bottom:1px solid #1E2535;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px;}
+.topbar-left{display:flex;align-items:center;gap:12px;}
+.page-title{font-size:15px;font-weight:600;color:#fff;}
+.user-chip{display:flex;align-items:center;gap:6px;background:#1E2535;border:1px solid #273044;border-radius:999px;padding:4px 10px 4px 6px;font-size:12px;color:#CBD5E1;}
+.user-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#4ADE80,#22C55E);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;}
+.topbar-right{display:flex;gap:6px;align-items:center;}
+.content{flex:1;overflow-y:auto;padding:16px 20px 24px;}
+.btn{padding:7px 13px;border-radius:8px;border:1px solid #1E2535;background:#1E2535;color:#CBD5E1;font-size:13px;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn:hover{background:#273044;color:#fff;}
+.btn-green{background:linear-gradient(135deg,#22C55E,#16A34A);border-color:transparent;color:#fff;}
+.btn-green:hover{background:linear-gradient(135deg,#4ADE80,#22C55E);}
+.btn-blue{background:#1E3A5F;border-color:#1E4070;color:#93C5FD;}
+.btn-blue:hover{background:#1E4070;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.metrics{display:grid;gap:10px;margin-bottom:14px;}
+.metric{background:#161B27;border:1px solid #1E2535;border-radius:10px;padding:14px 16px;}
+.mlabel{font-size:11px;color:#CBD5E1;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;}
+.mvalue{font-size:22px;font-weight:700;color:#fff;}
+.msub{font-size:11px;color:#94A3B8;margin-top:2px;}
+.g{color:#4ADE80!important;}.r{color:#F87171!important;}
+.section{background:#161B27;border:1px solid #1E2535;border-radius:12px;margin-bottom:14px;overflow:hidden;}
+.sec-hdr{padding:12px 16px;border-bottom:1px solid #1E2535;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.sec-title{font-size:13px;font-weight:600;color:#fff;}
+.tw{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+td{padding:9px 12px;border-bottom:1px solid #1A2030;color:#fff;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#1A2030;}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;}
+.b-paid{background:rgba(74,222,128,.12);color:#4ADE80;border:1px solid rgba(74,222,128,.2);}
+.b-pending{background:rgba(251,191,36,.12);color:#FCD34D;border:1px solid rgba(251,191,36,.2);}
+.b-overdue{background:rgba(239,68,68,.12);color:#F87171;border:1px solid rgba(239,68,68,.2);}
+.b-partial{background:rgba(96,165,250,.12);color:#93C5FD;border:1px solid rgba(96,165,250,.2);}
+.b-create{background:rgba(74,222,128,.12);color:#4ADE80;border:1px solid rgba(74,222,128,.2);}
+.b-update{background:rgba(251,191,36,.12);color:#FCD34D;border:1px solid rgba(251,191,36,.2);}
+.b-delete{background:rgba(239,68,68,.12);color:#F87171;border:1px solid rgba(239,68,68,.2);}
+.b-login{background:rgba(96,165,250,.12);color:#93C5FD;border:1px solid rgba(96,165,250,.2);}
+.b-logout{background:rgba(148,163,184,.12);color:#94A3B8;border:1px solid rgba(148,163,184,.2);}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:#1E2535;color:#CBD5E1;border:1px solid #273044;}
+.fi{padding:6px 10px;border:1px solid #1E2535;border-radius:8px;font-size:12px;background:#0F1117;color:#fff;font-family:inherit;}
+.page{display:none;}.page.active{display:block;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);}
+.overlay.open{display:flex;}
+.mbox{background:#161B27;border-radius:14px;border:1px solid #1E2535;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.mhdr{padding:16px 18px;border-bottom:1px solid #1E2535;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#161B27;z-index:2;}
+.mtitle{font-size:15px;font-weight:600;color:#fff;}
+.mbody{padding:18px;}
+.mftr{padding:12px 18px;border-top:1px solid #1E2535;display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#161B27;}
+.xbtn{background:none;border:none;cursor:pointer;color:#475569;font-size:24px;line-height:1;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.ffull{grid-template-columns:1fr!important;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fl{font-size:12px;color:#CBD5E1;font-weight:500;}
+.finp{padding:9px 10px;border:1px solid #1E2535;border-radius:8px;font-size:14px;background:#0F1117;color:#fff;font-family:inherit;width:100%;}
+.finp:focus{outline:2px solid #22C55E;outline-offset:-1px;border-color:transparent;}
+.pb{height:5px;background:#1E2535;border-radius:3px;overflow:hidden;margin-top:4px;}
+.pf{height:100%;border-radius:3px;}
+.banner{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;gap:12px;}
+.toast{position:fixed;bottom:24px;right:24px;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:500;z-index:400;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast.show{opacity:1;}
+#login-screen{display:flex;align-items:center;justify-content:center;height:100vh;background:#0F1117;}
+.login-box{background:#161B27;border:1px solid #1E2535;border-radius:16px;padding:40px 36px;width:100%;max-width:380px;text-align:center;}
+.spinner{width:36px;height:36px;border:3px solid #1E2535;border-top-color:#22C55E;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.mob-nav{display:none;}
+@media(max-width:700px){
+  .sidebar{display:none;}.app{flex-direction:column;}.main{height:calc(100vh - 56px);}
+  .content{padding:12px 12px 20px;}.tw{grid-template-columns:1fr;}
+  .metrics{grid-template-columns:1fr 1fr!important;}.mvalue{font-size:18px;}
+  .overlay{padding:0;align-items:flex-end;}
+  .mbox{max-width:100%;border-radius:16px 16px 0 0;max-height:90vh;}
+  .frow{grid-template-columns:1fr!important;}
+  .toast{bottom:70px;left:50%;right:auto;transform:translateX(-50%);}
+  .mob-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#161B27;border-top:1px solid #1E2535;z-index:50;}
+  .mnb{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;border:none;background:none;cursor:pointer;color:#475569;gap:2px;font-family:inherit;}
+  .mnb.active{color:#4ADE80;}.mnb-i{font-size:20px;}.mnb-l{font-size:10px;font-weight:500;}
+  #chat-panel{width:100%!important;right:0!important;bottom:56px!important;border-radius:16px 16px 0 0!important;}
+  #chat-btn{bottom:70px!important;right:16px!important;}
+}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-box">
+    <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#4ADE80,#22C55E);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:26px;">🌸</div>
+    <div style="font-size:20px;font-weight:700;color:#fff;margin-bottom:4px;">Orchid Signature</div>
+    <div style="font-size:13px;color:#64748B;margin-bottom:28px;">Cleaning Co. — Finance Dashboard</div>
+    <input id="li-email" type="email" placeholder="Email address" class="finp" style="margin-bottom:10px;text-align:center;"/>
+    <div style="position:relative;margin-bottom:10px;">
+      <input id="li-pass" type="password" placeholder="Password" class="finp" style="text-align:center;padding-right:40px;" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <button onclick="togglePassVis()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#64748B;font-size:16px;" id="pass-eye">👁</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;justify-content:center;">
+      <input type="checkbox" id="remember-me" style="width:15px;height:15px;cursor:pointer;accent-color:#22C55E;"/>
+      <label for="remember-me" style="font-size:13px;color:#94A3B8;cursor:pointer;">Remember me</label>
+    </div>
+    <div id="li-err" style="color:#F87171;font-size:12px;margin-bottom:10px;min-height:18px;"></div>
+    <button onclick="doLogin()" class="btn btn-green" style="width:100%;padding:12px;font-size:15px;font-weight:600;"><span id="li-btn-text">Sign In</span></button>
+    <div style="font-size:11px;color:#334155;margin-top:20px;">🔒 Secured by Supabase Auth</div>
+  </div>
+</div>
+
+<div class="app" id="app" style="display:none;">
+  <div class="sidebar" id="main-sidebar">
+    <div class="logo">
+      <div class="logo-icon">🌸</div>
+      <div class="logo-name">Orchid Signature</div>
+      <div class="logo-sub">Cleaning Co.</div>
+    </div>
+    <div class="nav-sec">Overview</div>
+    <button class="nav-item active" data-page="dashboard" onclick="nav('dashboard')">🏠 Dashboard</button>
+    <div class="nav-sec">Finance</div>
+    <button class="nav-item" data-page="invoices"  onclick="nav('invoices')">📄 Invoices</button>
+    <button class="nav-item" data-page="recurring" onclick="nav('recurring')">🔁 Recurring</button>
+    <button class="nav-item" data-page="payments"  onclick="nav('payments')">💳 Payments</button>
+    <button class="nav-item" data-page="expenses"  onclick="nav('expenses')">💸 Expenses</button>
+    <div class="nav-sec">Clients & Team</div>
+    <button class="nav-item" data-page="clients"   onclick="nav('clients')">👤 Clients</button>
+    <button class="nav-item" data-page="units"     onclick="nav('units')">🏢 Units Tracker</button>
+    <button class="nav-item" data-page="portal"    onclick="nav('portal')">🔗 Client Portal</button>
+    <button class="nav-item" data-page="payroll"   onclick="nav('payroll')">👥 Payroll</button>
+    <div class="nav-sec">Schedule</div>
+    <button class="nav-item" data-page="schedule"  onclick="nav('schedule')">📅 Schedule</button>
+    <div class="nav-sec">Reporting</div>
+    <button class="nav-item" data-page="pl"        onclick="nav('pl')">📈 P&amp;L</button>
+    <button class="nav-item" data-page="audit"     onclick="nav('audit')">🔍 Audit Log</button>
+    <div class="sidebar-footer">
+      <button class="btn btn-blue btn-sm" onclick="exportSheet()">↓ Export Sheet</button>
+      <button class="btn btn-green btn-sm" onclick="exportAll()">↓ Export Workbook</button>
+      <button class="btn btn-sm" onclick="doLogout()" style="margin-top:4px;">🚪 Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main" id="main-area">
+    <div class="topbar" id="main-topbar">
+      <div class="topbar-left">
+        <span class="page-title" id="page-title">Dashboard</span>
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">S</div>
+          <span id="user-name-chip">Sam</span>
+          <span id="user-role-chip" style="font-size:10px;color:#64748B;margin-left:2px;"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:#475569;" id="topbar-date"></span>
+        <button class="btn btn-blue btn-sm" onclick="exportSheet()" id="export-btn" style="display:none;">↓ Export</button>
+        <button class="btn btn-green btn-sm" onclick="openAdd()">+ Add New</button>
+      </div>
+    </div>
+
+    <div class="content" id="main-content">
+      <div class="banner" id="banner" style="display:none;">
+        <div>⚠️</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;color:#FCA5A5;margin-bottom:4px;" id="banner-title"></div>
+          <div style="font-size:12px;color:#F87171;line-height:1.8;" id="banner-list"></div>
+        </div>
+        <button style="background:none;border:none;cursor:pointer;color:#F87171;font-size:20px;" onclick="this.parentElement.style.display='none'">×</button>
+      </div>
+
+      <div id="page-loading" class="page active" style="text-align:center;padding:60px 20px;">
+        <div class="spinner"></div>
+        <div style="color:#64748B;font-size:13px;">Loading dashboard…</div>
+      </div>
+
+      <div class="page" id="page-dashboard">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="d-metrics"></div>
+        <div class="tw">
+          <div class="section"><div class="sec-hdr"><span class="sec-title">Outstanding Invoices</span><span style="color:#4ADE80;cursor:pointer;font-size:12px;" onclick="nav('invoices')">View all →</span></div><div id="d-out"></div></div>
+          <div class="section"><div class="sec-hdr"><span class="sec-title">Recent Payments</span><span style="color:#4ADE80;cursor:pointer;font-size:12px;" onclick="nav('payments')">View all →</span></div><div id="d-pay"></div></div>
+        </div>
+        <div class="tw">
+          <div class="section"><div class="sec-hdr"><span class="sec-title">Expenses by Category</span></div><div style="padding:14px;" id="d-exp"></div></div>
+          <div class="section"><div class="sec-hdr"><span class="sec-title">Revenue by Service</span></div><div style="padding:14px;" id="d-rev"></div></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-invoices">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="i-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">All Invoices</span>
+            <div style="display:flex;gap:6px;">
+              <input class="fi" id="inv-search" placeholder="Search…" oninput="renderInvTable(this.value,document.getElementById('i-sf').value,document.getElementById('i-mf').value)" style="width:120px;"/>
+              <select class="fi" id="i-sf" onchange="renderInvTable(document.getElementById('inv-search').value,this.value,document.getElementById('i-mf').value)"><option value="">All Statuses</option><option>Paid</option><option>Pending</option><option>Overdue</option><option>Partial</option></select>
+              <select class="fi" id="i-mf" onchange="renderInvTable(document.getElementById('inv-search').value,document.getElementById('i-sf').value,this.value)"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead><tr>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Invoice #</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Client</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Service</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Due Date</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Total</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Balance</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Status</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">By</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Actions</th>
+              </tr></thead>
+              <tbody id="inv-tbody"><tr><td colspan="9" style="text-align:center;padding:36px;color:#475569;">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-recurring">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="rec-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">Recurring Invoice Templates</span>
+            <div style="display:flex;gap:6px;">
+              <select class="fi" id="rec-sf" onchange="renderRecurringTable(this.value)"><option value="">All</option><option>Active</option><option>Paused</option></select>
+              <button class="btn btn-green btn-sm" onclick="checkAndGenerateRecurring(true)">↻ Generate Now</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;"><table id="rec-tbl"><thead><tr><th>Client</th><th>Service</th><th>Amount</th><th>Frequency</th><th>Next Due</th><th>Last Generated</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-payments">
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);" id="p-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">Payments Received</span>
+            <div style="display:flex;gap:6px;">
+              <input class="fi" id="pay-search" placeholder="Search…" oninput="renderPayTable(this.value,document.getElementById('pay-mf').value,document.getElementById('pay-met').value,document.getElementById('pay-imf').value)" style="width:120px;"/>
+              <select class="fi" id="pay-mf" onchange="renderPayTable(document.getElementById('pay-search').value,this.value,document.getElementById('pay-met').value,document.getElementById('pay-imf').value)"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+              <select class="fi" id="pay-met" onchange="renderPayTable(document.getElementById('pay-search').value,document.getElementById('pay-mf').value,this.value,document.getElementById('pay-imf').value)"><option value="">All Methods</option><option>Cash</option><option>Check</option><option>Credit Card</option><option>ACH/Bank Transfer</option><option>Zelle</option><option>Venmo</option><option>ePayment</option></select>
+              <select class="fi" id="pay-imf" onchange="renderPayTable(document.getElementById('pay-search').value,document.getElementById('pay-mf').value,document.getElementById('pay-met').value,this.value)"><option value="">All Inv Months</option><option value="01">Jan Invoices</option><option value="02">Feb Invoices</option><option value="03">Mar Invoices</option><option value="04">Apr Invoices</option><option value="05">May Invoices</option><option value="06">Jun Invoices</option><option value="07">Jul Invoices</option><option value="08">Aug Invoices</option><option value="09">Sep Invoices</option><option value="10">Oct Invoices</option><option value="11">Nov Invoices</option><option value="12">Dec Invoices</option></select>
+            </div></div>
+          <div style="overflow-x:auto;"><table id="pay-tbl"><thead><tr><th>Pay Date</th><th>Inv Date</th><th>Client</th><th>Invoice</th><th>Method</th><th>Amount</th><th>Fee</th><th>Net</th><th>By</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-expenses">
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);" id="e-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">All Expenses</span>
+            <select class="fi" id="e-mf" onchange="renderExpTable('',document.getElementById('e-sf').value,this.value)"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+              <select class="fi" id="e-sf" onchange="renderExpTable('',this.value,document.getElementById('e-mf').value)"><option value="">All Categories</option><option>Cleaning Supplies</option><option>Equipment</option><option>Fuel/Vehicle</option><option>Insurance</option><option>Marketing</option><option>Office/Admin</option><option>Payroll</option><option>Rent/Utilities</option><option>Software</option><option>Uniforms/PPE</option><option>Professional Fees</option><option>Subcontractor</option><option>Other</option></select>
+          </div>
+          <div style="overflow-x:auto;"><table id="exp-tbl"><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Description</th><th>Amount</th><th>Tax Ded.</th><th>By</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-clients">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="cl-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">All Clients</span>
+            <div style="display:flex;gap:6px;">
+              <input class="fi" placeholder="Search…" oninput="renderClientsTable(this.value,document.getElementById('cl-sf').value)" style="width:150px;"/>
+              <select class="fi" id="cl-sf" onchange="renderClientsTable('',this.value)"><option value="">All</option><option>Active</option><option>Inactive</option></select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;"><table id="cl-tbl"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Service</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-units">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="units-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">Units Tracker</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input class="fi" id="units-search" placeholder="Search&hellip;" oninput="renderUnitsTable(this.value,document.getElementById('units-sf').value,document.getElementById('units-mf').value,document.getElementById('units-pf').value)" style="width:120px;"/>
+              <select class="fi" id="units-sf" onchange="renderUnitsTable(document.getElementById('units-search').value,this.value,document.getElementById('units-mf').value,document.getElementById('units-pf').value)"><option value="">All Statuses</option><option>Pending</option><option>Cleaned</option><option>Cancelled</option></select>
+              <select class="fi" id="units-mf" onchange="renderUnitsTable(document.getElementById('units-search').value,document.getElementById('units-sf').value,this.value,document.getElementById('units-pf').value)"><option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>
+              <select class="fi" id="units-pf" onchange="renderUnitsTable(document.getElementById('units-search').value,document.getElementById('units-sf').value,document.getElementById('units-mf').value,this.value)"><option value="">All Properties</option></select>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <thead><tr>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Property Name</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Work Order #</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Unit #</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Unit Size</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Move In Date</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Date Requested</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Date Cleaned</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Requested Via</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Status</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Comments</th>
+                <th style="padding:9px 12px;text-align:left;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;white-space:nowrap;">Actions</th>
+              </tr></thead>
+              <tbody id="units-tbody"><tr><td colspan="11" style="text-align:center;padding:36px;color:#475569;">No units yet. Click "+ Add New".</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="page-portal">
+        <div style="background:linear-gradient(135deg,rgba(74,222,128,.08),rgba(34,197,94,.04));border:1px solid rgba(74,222,128,.2);border-radius:12px;padding:20px 24px;margin-bottom:16px;">
+          <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px;">🔗 Client Portal Link Generator</div>
+          <div style="font-size:13px;color:#94A3B8;margin-bottom:16px;">Generate a private link for each client. They can view and download their outstanding invoices without logging in.</div>
+          <div class="frow" style="margin-bottom:0;">
+            <div class="fg"><label class="fl">Select Client</label><select class="finp" id="portal-client-sel" onchange="generatePortalLink()"><option value="">— Choose a client —</option></select></div>
+            <div class="fg" style="margin-top:12px;"><label class="fl">Invoice Filter</label><select class="finp" id="portal-status-sel" onchange="generatePortalLink()"><option value="outstanding">Outstanding Only (Overdue + Unpaid)</option><option value="overdue">Overdue Only</option><option value="all">All Invoices</option><option value="paid">Paid Only</option></select></div>
+            <div class="fg"><label class="fl">Generated Link</label>
+              <div style="display:flex;gap:6px;"><input class="finp" id="portal-link-out" readonly placeholder="Select a client to generate link" style="flex:1;color:#4ADE80;font-size:12px;"/><button onclick="copyPortalLink()" class="btn btn-green btn-sm" style="white-space:nowrap;">📋 Copy</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">Portal Preview</span><span style="font-size:12px;color:#64748B;">What your client sees</span></div>
+          <div id="portal-preview" style="padding:20px;color:#475569;text-align:center;font-size:13px;">Select a client above to preview their portal</div>
+        </div>
+      </div>
+
+      <div class="page" id="page-portal-view">
+        <div style="max-width:700px;margin:0 auto;">
+          <div style="text-align:center;margin-bottom:28px;">
+            <div style="width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#4ADE80,#22C55E);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px;">🌸</div>
+            <div style="font-size:20px;font-weight:700;color:#fff;">Orchid Signature Cleaning</div>
+            <div style="font-size:13px;color:#64748B;margin-top:4px;">Your Invoice Portal</div>
+          </div>
+          <div id="portal-client-header" style="background:#161B27;border:1px solid #1E2535;border-radius:12px;padding:16px 20px;margin-bottom:16px;"></div>
+          <div id="portal-invoices-list"></div>
+          <div style="text-align:center;margin-top:28px;font-size:12px;color:#334155;">Questions? Contact Orchid Signature Cleaning Co. · Brooklyn, Ohio</div>
+        </div>
+      </div>
+
+      <div class="page" id="page-payroll">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="pr-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">Payroll Records</span><select class="fi" id="pr-sf" onchange="renderPrTable(this.value)"><option value="">All Periods</option></select></div>
+          <div style="overflow-x:auto;"><table id="pr-tbl"><thead><tr><th>Employee</th><th>Role</th><th>Period</th><th>Hours</th><th>Gross</th><th>Deductions</th><th>Net Pay</th><th>By</th><th></th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-schedule">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="sch-metrics"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="btn btn-sm" onclick="changeMonth(-1)">‹ Prev</button>
+            <span id="cal-title" style="font-size:15px;font-weight:600;color:#fff;min-width:160px;text-align:center;"></span>
+            <button class="btn btn-sm" onclick="changeMonth(1)">Next ›</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" onclick="changeMonth(0,true)" style="color:#4ADE80;">Today</button>
+            <select class="fi" id="sch-view" onchange="renderSchedule()"><option value="month">Month</option><option value="list">List</option></select>
+          </div>
+        </div>
+        <div class="section" id="cal-grid-wrap"><div id="cal-grid"></div></div>
+        <div class="section" id="cal-list-wrap" style="display:none;">
+          <div class="sec-hdr"><span class="sec-title">Upcoming Jobs</span><select class="fi" id="sch-sf" onchange="renderJobList(this.value)"><option value="">All</option><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select></div>
+          <div style="overflow-x:auto;"><table id="sch-tbl"><thead><tr><th>Date</th><th>Time</th><th>Client</th><th>Service</th><th>Assigned To</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-pl">
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr);" id="pl-metrics"></div>
+        <div class="tw">
+          <div class="section"><div class="sec-hdr"><span class="sec-title">Revenue by Service</span></div><div style="padding:14px;" id="pl-rev"></div></div>
+          <div class="section"><div class="sec-hdr"><span class="sec-title">Expenses by Category</span></div><div style="padding:14px;" id="pl-exp"></div></div>
+        </div>
+        <div class="section"><div class="sec-hdr"><span class="sec-title">Monthly P&amp;L</span></div>
+          <div style="overflow-x:auto;"><table id="pl-tbl"><thead><tr><th>Category</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th><th>Annual</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="page" id="page-audit">
+        <div class="metrics" style="grid-template-columns:repeat(4,1fr);" id="au-metrics"></div>
+        <div class="section">
+          <div class="sec-hdr"><span class="sec-title">Activity Log</span>
+            <div style="display:flex;gap:6px;">
+              <select class="fi" id="au-sf" onchange="renderAuditTable(this.value)"><option value="">All Actions</option><option>CREATE</option><option>UPDATE</option><option>DELETE</option><option>LOGIN</option><option>LOGOUT</option></select>
+              <button class="btn btn-sm" onclick="loadAudit()">↻ Refresh</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;"><table id="au-tbl"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Table</th><th>Record</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="mob-nav" id="mob-nav" style="display:none;">
+  <button class="mnb active" data-page="dashboard" onclick="nav('dashboard')"><span class="mnb-i">🏠</span><span class="mnb-l">Home</span></button>
+  <button class="mnb" data-page="invoices"  onclick="nav('invoices')"><span class="mnb-i">📄</span><span class="mnb-l">Invoices</span></button>
+  <button class="mnb" data-page="units"     onclick="nav('units')"><span class="mnb-i">🏢</span><span class="mnb-l">Units</span></button>
+  <button class="mnb" data-page="schedule"  onclick="nav('schedule')"><span class="mnb-i">📅</span><span class="mnb-l">Schedule</span></button>
+  <button class="mnb" onclick="moreSheet()"><span class="mnb-i">⋯</span><span class="mnb-l">More</span></button>
+</nav>
+
+<div id="more-ov" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;" onclick="closeMore()"></div>
+<div id="more-sh" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#161B27;border-radius:16px 16px 0 0;border-top:1px solid #1E2535;padding:10px 0 32px;z-index:61;">
+  <div style="width:36px;height:4px;background:#334155;border-radius:2px;margin:0 auto 14px;"></div>
+  <button onclick="nav('clients');closeMore();"  style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">👤 Clients</button>
+  <button onclick="nav('recurring');closeMore();" style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">🔁 Recurring</button>
+  <button onclick="nav('payments');closeMore();"  style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">💳 Payments</button>
+  <button onclick="nav('expenses');closeMore();"  style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">💸 Expenses</button>
+  <button onclick="nav('payroll');closeMore();"   style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">👥 Payroll</button>
+  <button onclick="nav('pl');closeMore();"        style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">📈 P&amp;L</button>
+  <button onclick="nav('portal');closeMore();"    style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">🔗 Client Portal</button>
+  <button onclick="nav('audit');closeMore();"     style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F1F5F9;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">🔍 Audit Log</button>
+  <button onclick="toggleChat();closeMore();"     style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#4ADE80;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">💬 Team Chat</button>
+  <button onclick="doLogout();"                   style="display:flex;align-items:center;gap:14px;padding:13px 20px;font-size:14px;color:#F87171;border:none;background:none;width:100%;cursor:pointer;font-family:inherit;">🚪 Sign Out</button>
+</div>
+
+<div class="overlay" id="modal">
+  <div class="mbox">
+    <div class="mhdr"><span class="mtitle" id="modal-title">Add</span><button class="xbtn" onclick="closeModal()">×</button></div>
+    <div class="mbody" id="modal-body"></div>
+    <div class="mftr"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn btn-green" onclick="saveModal()" id="save-btn">Save</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="paid-modal">
+  <div class="mbox" style="max-width:420px;">
+    <div class="mhdr"><span class="mtitle">✓ Mark as Paid</span><button class="xbtn" onclick="closePaid()">×</button></div>
+    <div class="mbody">
+      <div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#4ADE80;">Recording payment for <strong id="paid-label"></strong></div>
+      <div class="frow ffull"><div class="fg"><label class="fl">Date</label><input type="date" class="finp" id="paid-date"/></div></div>
+      <div class="frow ffull"><div class="fg"><label class="fl">Method</label><select class="finp" id="paid-method"><option>Cash</option><option>Check</option><option>Credit Card</option><option>ACH/Bank Transfer</option><option>Zelle</option><option>Venmo</option><option>Other</option></select></div></div>
+      <div class="frow ffull"><div class="fg"><label class="fl">Fee ($)</label><input type="number" class="finp" id="paid-fee" step="0.01" placeholder="0.00"/></div></div>
+      <div class="frow ffull"><div class="fg"><label class="fl">Notes</label><input class="finp" id="paid-notes" placeholder="e.g. check #1234"/></div></div>
+    </div>
+    <div class="mftr"><button class="btn" onclick="closePaid()">Cancel</button><button class="btn btn-green" onclick="confirmPaid()">✓ Confirm</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="job-modal">
+  <div class="mbox" style="max-width:480px;">
+    <div class="mhdr"><span class="mtitle" id="job-modal-title">Job Details</span><button class="xbtn" onclick="closeJobModal()">×</button></div>
+    <div class="mbody" id="job-modal-body"></div>
+    <div class="mftr" id="job-modal-ftr"></div>
+  </div>
+</div>
+
+<button id="chat-btn" onclick="toggleChat()" style="display:none;position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#22C55E,#16A34A);border:none;cursor:pointer;font-size:22px;z-index:100;align-items:center;justify-content:center;">💬</button>
+<div id="chat-badge" style="display:none;position:fixed;bottom:62px;right:20px;width:18px;height:18px;background:#F87171;border-radius:50%;font-size:10px;font-weight:700;color:#fff;align-items:center;justify-content:center;z-index:101;"></div>
+<div id="chat-panel" style="display:none;position:fixed;bottom:88px;right:24px;width:320px;height:420px;background:#161B27;border:1px solid #1E2535;border-radius:16px;z-index:99;flex-direction:column;overflow:hidden;">
+  <div style="padding:14px 16px;border-bottom:1px solid #1E2535;display:flex;align-items:center;justify-content:space-between;background:#0F1117;border-radius:16px 16px 0 0;">
+    <div><div style="font-size:14px;font-weight:600;color:#fff;">Team Chat</div><div style="font-size:11px;color:#64748B;" id="chat-status">Loading…</div></div>
+    <button onclick="toggleChat()" style="background:none;border:none;cursor:pointer;color:#475569;font-size:20px;">×</button>
+  </div>
+  <div id="chat-messages" style="flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;"></div>
+  <div style="padding:10px 12px;border-top:1px solid #1E2535;display:flex;gap:8px;">
+    <input id="chat-input" class="finp" placeholder="Message your team…" style="flex:1;padding:8px 10px;font-size:13px;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"/>
+    <button onclick="sendMessage()" class="btn btn-green btn-sm" style="padding:8px 12px;">↑</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var SB_URL='https://vmgdqkvduqhgertehpls.supabase.co';
+var SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZtZ2Rxa3ZkdXFoZ2VydGVocGxzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2MDMxMjEsImV4cCI6MjA5MjE3OTEyMX0.Uwk-LL7vo2-YMtntCVA3j0kZ8SKGcVVz4dQIQ9SlrMI';
+var H={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
+var currentUser=null,currentProfile=null,currentPage='dashboard',currentModal='',paidId=null;
+var DB={invoices:[],payments:[],expenses:[],payroll:[],clients:[],jobs:[],recurring:[],audit:[],messages:[],units:[]};
+var chatOpen=false,chatPoll=null,lastMsgCount=0;
+var calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+
+function $(id){return document.getElementById(id);}
+function fmt(n){return'$'+(parseFloat(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtD(d){if(!d)return'—';var dt=new Date(d+'T00:00:00');return isNaN(dt.getTime())?d:dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function fmtDT(d){if(!d)return'—';return new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function daysLate(d){if(!d)return 0;return Math.floor((Date.now()-new Date(d+'T00:00:00'))/86400000);}
+function gv(id){var el=$(id);return el?el.value:'';}
+function gn(id){return parseFloat(gv(id))||0;}
+
+function showToast(msg,color){
+  var t=$('toast');t.textContent=msg;t.style.background=color||'#22C55E';t.style.color='#fff';t.style.boxShadow='0 4px 20px rgba(0,0,0,.4)';
+  t.classList.add('show');setTimeout(function(){t.classList.remove('show');},3200);
+}
+
+function sbH(){return Object.assign({},H,{'Prefer':'return=representation'});}
+function sbGet(table,query){
+  return fetch(SB_URL+'/rest/v1/'+table+'?order=created_at.desc'+(query||''),{headers:sbH()})
+    .then(function(r){if(!r.ok)return r.text().then(function(e){throw new Error(e);});return r.json();});
+}
+function sbInsert(table,data){
+  return fetch(SB_URL+'/rest/v1/'+table,{method:'POST',headers:sbH(),body:JSON.stringify(data)})
+    .then(function(r){if(!r.ok)return r.text().then(function(e){throw new Error(e);});return r.json();});
+}
+function sbUpdate(table,id,data){
+  return fetch(SB_URL+'/rest/v1/'+table+'?id=eq.'+id,{method:'PATCH',headers:sbH(),body:JSON.stringify(data)})
+    .then(function(r){if(!r.ok)return r.text().then(function(e){throw new Error(e);});return r.json();});
+}
+function sbDelete(table,id){
+  return fetch(SB_URL+'/rest/v1/'+table+'?id=eq.'+id,{method:'DELETE',headers:H})
+    .then(function(r){if(!r.ok)return r.text().then(function(e){throw new Error(e);});});
+}
+function sbAuth(email,pass){
+  return fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY},body:JSON.stringify({email:email,password:pass})})
+    .then(function(r){return r.json();});
+}
+function logAudit(action,tbl,rid,summary,oldv,newv){
+  return sbInsert('audit_log',{user_id:currentProfile?currentProfile.id:null,user_name:currentProfile?currentProfile.full_name:'Unknown',action:action,table_name:tbl,record_id:rid,record_summary:summary,old_values:oldv?JSON.stringify(oldv):null,new_values:newv?JSON.stringify(newv):null}).catch(function(){});
+}
+
+function togglePassVis(){
+  var p=$('li-pass'),e=$('pass-eye');
+  if(p.type==='password'){p.type='text';e.textContent='🙈';}
+  else{p.type='password';e.textContent='👁';}
+}
+
+function doLogin(){
+  var email=gv('li-email'),pass=gv('li-pass');
+  if(!email||!pass){$('li-err').textContent='Please enter email and password.';return;}
+  $('li-btn-text').textContent='Signing in…';$('li-err').textContent='';
+  try{if($('remember-me').checked){localStorage.setItem('orchid_remember',JSON.stringify({email:email,pass:pass}));}else{localStorage.removeItem('orchid_remember');}}catch(e){}
+  sbAuth(email,pass).then(function(res){
+    if(res.error||!res.access_token){$('li-err').textContent=res.error_description||'Invalid credentials.';$('li-btn-text').textContent='Sign In';return;}
+    currentUser=res.user;
+    H['Authorization']='Bearer '+res.access_token;
+    return sbGet('profiles','&id=eq.'+currentUser.id).then(function(profiles){
+      currentProfile=profiles&&profiles.length>0?profiles[0]:{id:currentUser.id,full_name:email.split('@')[0],role:'owner'};
+      currentProfile.role='owner';
+    }).catch(function(){
+      currentProfile={id:currentUser.id,full_name:email.split('@')[0],role:'owner'};
+    }).then(function(){
+      return logAudit('LOGIN',null,null,currentProfile.full_name+' signed in',null,null);
+    }).then(function(){showAppUI();});
+  }).catch(function(){$('li-err').textContent='Connection error.';$('li-btn-text').textContent='Sign In';});
+}
+
+function doLogout(){
+  logAudit('LOGOUT',null,null,(currentProfile?currentProfile.full_name:'User')+' signed out',null,null).then(function(){
+    stopChatPoll();currentUser=null;currentProfile=null;H['Authorization']='Bearer '+SB_KEY;
+    $('app').style.display='none';$('mob-nav').style.display='none';$('chat-btn').style.display='none';$('chat-panel').style.display='none';
+    $('login-screen').style.display='flex';$('li-email').value='';$('li-pass').value='';$('li-btn-text').textContent='Sign In';
+  }).catch(function(){location.reload();});
+}
+
+function showAppUI(){
+  $('login-screen').style.display='none';$('app').style.display='flex';$('mob-nav').style.display='flex';
+  var name=currentProfile.full_name;
+  $('user-avatar').textContent=name[0].toUpperCase();$('user-name-chip').textContent=name;
+  $('user-role-chip').textContent=currentProfile.role==='owner'?'Owner':'Manager';
+  $('topbar-date').textContent=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  loadAll();
+}
+
+function loadAll(){
+  nav('loading');
+  Promise.all([
+    sbGet('invoices'),sbGet('payments'),sbGet('expenses'),sbGet('payroll'),
+    sbGet('clients'),sbGet('jobs'),sbGet('recurring_invoices'),sbGet('units')
+  ]).then(function(r){
+    DB.invoices=r[0]||[];DB.payments=r[1]||[];DB.expenses=r[2]||[];DB.payroll=r[3]||[];
+    DB.clients=r[4]||[];DB.jobs=r[5]||[];DB.recurring=r[6]||[];DB.units=r[7]||[];
+    flagOverdue();updateBanner();
+    var btn=$('chat-btn');btn.style.display='flex';btn.style.alignItems='center';btn.style.justifyContent='center';
+    startChatPoll();
+    return checkAndGenerateRecurring(false);
+  }).then(function(){nav('dashboard');}).catch(function(e){showToast('Load failed: '+e.message,'#EF4444');nav('dashboard');});
+}
+
+function loadAudit(){
+  sbGet('audit_log','&limit=200').then(function(au){DB.audit=au||[];renderAuditTable(gv('au-sf'));}).catch(function(){showToast('Could not load audit log','#EF4444');});
+}
+
+function flagOverdue(){
+  var today=new Date();today.setHours(0,0,0,0);
+  DB.invoices.forEach(function(i){if(i.status!=='Paid'&&i.status!=='Partial'&&i.due_date&&new Date(i.due_date+'T00:00:00')<today)i.status='Overdue';});
+}
+function updateBanner(){
+  var ov=DB.invoices.filter(function(i){return i.status==='Overdue';});
+  if(!ov.length){$('banner').style.display='none';return;}
+  $('banner-title').textContent=ov.length+' overdue invoice'+(ov.length>1?'s':'')+' need attention';
+  $('banner-list').innerHTML=ov.slice(0,3).map(function(i){return'<span style="display:block;">● <strong>'+(i.client||i.num)+'</strong> — '+fmt(i.balance)+(daysLate(i.due_date)>0?' ('+daysLate(i.due_date)+'d late)':'')+'</span>';}).join('');
+  $('banner').style.display='flex';
+}
+
+var TITLES={loading:'Loading…',dashboard:'Dashboard',invoices:'Invoices',recurring:'Recurring',payments:'Payments',expenses:'Expenses',clients:'Clients',units:'Units Tracker',portal:'Client Portal',payroll:'Payroll',schedule:'Schedule',pl:'P&L Overview',audit:'Audit Log'};
+
+function nav(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('[data-page]').forEach(function(n){n.classList.remove('active');});
+  var pg=$('page-'+id);if(pg)pg.classList.add('active');
+  document.querySelectorAll('[data-page="'+id+'"]').forEach(function(n){n.classList.add('active');});
+  $('page-title').textContent=TITLES[id]||id;currentPage=id;
+  var eb=$('export-btn');if(eb)eb.style.display=(id==='dashboard'||id==='audit'||id==='loading'||id==='portal'||id==='portal-view')?'none':'inline-block';
+  if(id==='dashboard')renderDash();
+  else if(id==='invoices')renderInvoices();
+  else if(id==='recurring')renderRecurring();
+  else if(id==='payments')renderPayments();
+  else if(id==='expenses')renderExpenses();
+  else if(id==='clients')renderClients();
+  else if(id==='units')renderUnits();
+  else if(id==='portal')renderPortalPage();
+  else if(id==='payroll')renderPayroll();
+  else if(id==='schedule')loadSchedule();
+  else if(id==='pl')renderPL();
+  else if(id==='audit')loadAudit();
+  var m=document.querySelector('.main');if(m)m.scrollTop=0;
+}
+function moreSheet(){$('more-ov').style.display='block';$('more-sh').style.display='block';}
+function closeMore(){$('more-ov').style.display='none';$('more-sh').style.display='none';}
+
+function badge(s){var c={Paid:'b-paid',Pending:'b-pending',Overdue:'b-overdue',Partial:'b-partial',CREATE:'b-create',UPDATE:'b-update',DELETE:'b-delete',LOGIN:'b-login',LOGOUT:'b-logout'};return'<span class="badge '+(c[s]||'b-pending')+'">'+s+'</span>';}
+function tag(t){return'<span class="tag">'+(t||'—')+'</span>';}
+function mhtml(l,v,s,c){return'<div class="metric"><div class="mlabel">'+l+'</div><div class="mvalue'+(c?' '+c:'')+'">'+v+'</div>'+(s?'<div class="msub">'+s+'</div>':'')+'</div>';}
+function bars(data,grad){
+  if(!data.length)return'<div style="text-align:center;color:#475569;padding:20px;font-size:13px;">No data yet</div>';
+  var mx=data[0].v||1;
+  return data.map(function(d){return'<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;"><span style="color:#94A3B8;">'+d.l+'</span><span style="font-weight:600;">'+fmt(d.v)+'</span></div><div class="pb"><div class="pf" style="width:'+Math.round(d.v/mx*100)+'%;background:'+grad+';"></div></div></div>';}).join('');
+}
+
+function renderDash(){
+  var tI=DB.invoices.reduce(function(a,i){return a+(i.total||0);},0);
+  var tP=DB.payments.reduce(function(a,p){return a+(p.net||0);},0);
+  var out=tI-tP;
+  var ovc=DB.invoices.filter(function(i){return i.status==='Overdue';}).length;
+  var tExp=DB.expenses.reduce(function(a,e){return a+(e.amount||0);},0);
+  $('d-metrics').innerHTML=mhtml('Invoiced',fmt(tI),DB.invoices.length+' total')+mhtml('Collected',fmt(tP),'','g')+mhtml('Outstanding',fmt(out),ovc+' overdue',out>0?'r':'')+mhtml('Expenses',fmt(tExp));
+  var pend=DB.invoices.filter(function(i){return i.status!=='Paid';}).slice(0,5);
+  $('d-out').innerHTML=pend.length?'<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="padding:8px 12px;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Client</th><th style="padding:8px 12px;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Balance</th><th style="padding:8px 12px;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Status</th></tr></thead><tbody>'+pend.map(function(i){return'<tr '+(i.status==='Overdue'?'style="background:rgba(239,68,68,.04);"':'')+'><td style="padding:9px 12px;border-bottom:1px solid #1A2030;">'+(i.client||'—')+'<br><span style="font-size:11px;color:#64748B;">'+i.num+'</span></td><td style="padding:9px 12px;border-bottom:1px solid #1A2030;font-weight:600;">'+fmt(i.balance)+'</td><td style="padding:9px 12px;border-bottom:1px solid #1A2030;">'+badge(i.status)+'</td></tr>';}).join('')+'</tbody></table>':'<div style="text-align:center;padding:32px;color:#475569;font-size:13px;">No outstanding invoices 🎉</div>';
+  var rec=DB.payments.slice(0,5);
+  $('d-pay').innerHTML=rec.length?'<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="padding:8px 12px;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Client</th><th style="padding:8px 12px;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Net</th><th style="padding:8px 12px;font-size:11px;color:#CBD5E1;border-bottom:1px solid #1E2535;background:#0F1117;text-transform:uppercase;">Method</th></tr></thead><tbody>'+rec.map(function(p){return'<tr><td style="padding:9px 12px;border-bottom:1px solid #1A2030;">'+(p.client||'—')+'<br><span style="font-size:11px;color:#64748B;">'+fmtD(p.date)+'</span></td><td style="padding:9px 12px;border-bottom:1px solid #1A2030;font-weight:600;color:#4ADE80;">'+fmt(p.net)+'</td><td style="padding:9px 12px;border-bottom:1px solid #1A2030;">'+tag(p.method)+'</td></tr>';}).join('')+'</tbody></table>':'<div style="text-align:center;padding:32px;color:#475569;font-size:13px;">No payments yet</div>';
+  var ec={};DB.expenses.forEach(function(e){ec[e.category]=(ec[e.category]||0)+(e.amount||0);});
+  $('d-exp').innerHTML=bars(Object.entries(ec).sort(function(a,b){return b[1]-a[1];}).map(function(x){return{l:x[0],v:x[1]};}),'linear-gradient(90deg,#22C55E,#4ADE80)');
+  var sc={};DB.invoices.forEach(function(i){sc[i.service]=(sc[i.service]||0)+(i.total||0);});
+  $('d-rev').innerHTML=bars(Object.entries(sc).sort(function(a,b){return b[1]-a[1];}).map(function(x){return{l:x[0],v:x[1]};}),'linear-gradient(90deg,#3B82F6,#60A5FA)');
+}
+
+function renderInvoices(){renderInvTable('','','');}
+function renderInvTable(srch,sf,mf){
+  srch=(srch||'').toLowerCase();sf=sf||'';mf=mf||'';
+  var isOwner=currentProfile&&currentProfile.role==='owner';
+  var rows=DB.invoices.filter(function(i){
+    var ms=!srch||(i.client||'').toLowerCase().indexOf(srch)>=0||(i.num||'').toLowerCase().indexOf(srch)>=0;
+    var fs=!sf||i.status===sf;
+    var iDate=i.inv_date||i.due_date||'';
+    var mfs=!mf||iDate.slice(5,7)===mf;
+    return ms&&fs&&mfs;
+  });
+  // Collected from payments table filtered by same clients/month
+  var tI=rows.reduce(function(a,i){return a+(i.total||0);},0);
+  var clientSet=rows.reduce(function(s,i){if(i.client)s[i.client]=1;return s;},{});
+  var tP=DB.payments.filter(function(p){
+    var cf=!srch||clientSet[p.client];
+    var pmfs=!mf||(p.inv_date||'').slice(5,7)===mf;
+    return cf&&pmfs;
+  }).reduce(function(a,p){return a+(p.net||0);},0);
+  var out=tI-tP;
+  var ovc=rows.filter(function(i){return i.status==='Overdue';}).length;
+  var lbl=(sf||mf||srch)?'Filtered':'Total';
+  $('i-metrics').innerHTML=mhtml(lbl+' Invoiced',fmt(tI))+mhtml('Collected',fmt(tP),'','g')+mhtml('Outstanding',fmt(out),'',out>0?'r':'')+mhtml('Overdue',ovc,'','r');
+  var tbody=$('inv-tbody');if(!tbody)return;
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="9" style="text-align:center;padding:36px;color:#475569;">No invoices yet. Click "+ Add New".</td></tr>';return;}
+  var h='';
+  for(var x=0;x<rows.length;x++){
+    var i=rows[x];var dl=daysLate(i.due_date),ov=i.status==='Overdue';
+    var dCell=ov&&dl>0?fmtD(i.due_date)+'<br><small style="color:#F87171;">'+dl+'d late</small>':fmtD(i.due_date);
+    h+='<tr style="'+(ov?'background:rgba(239,68,68,.04);':'')+'">';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;font-weight:600;color:#fff;">'+(i.num||'—')+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;color:#fff;">'+(i.client||'—')+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;">'+tag(i.service)+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;color:#fff;">'+dCell+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;color:#fff;">'+fmt(i.total)+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;font-weight:600;color:'+((i.balance||0)>0?'#F87171':'#4ADE80')+';">'+fmt(i.balance)+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;">'+badge(i.status)+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;font-size:11px;color:#64748B;">'+(i.created_by_name||'—')+'</td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;white-space:nowrap;">';
+    if(i.status!=='Paid')h+='<button onclick="openPaid(\''+i.id+'\')" style="background:rgba(74,222,128,.15);border:1px solid #4ADE80;color:#4ADE80;font-size:11px;padding:4px 9px;border-radius:20px;font-weight:600;cursor:pointer;margin-right:3px;">✓ Paid</button>';
+    h+='<button onclick="generatePDF(\''+i.id+'\')" style="background:rgba(96,165,250,.15);border:1px solid #93C5FD;color:#93C5FD;font-size:11px;padding:4px 9px;border-radius:20px;font-weight:600;cursor:pointer;margin-right:3px;">📄 PDF</button>';
+    if(isOwner)h+='<button onclick="delRec(\'invoices\',\''+i.id+'\',\''+i.num+'\')" style="background:rgba(248,113,113,.15);border:1px solid #F87171;color:#F87171;font-size:11px;padding:4px 9px;border-radius:20px;font-weight:600;cursor:pointer;">Del</button>';
+    h+='</td></tr>';
+  }
+  tbody.innerHTML=h;
+}
+
+function renderRecurring(){
+  var active=DB.recurring.filter(function(r){return r.status==='Active';}).length;
+  var paused=DB.recurring.filter(function(r){return r.status==='Paused';}).length;
+  var monthly=DB.recurring.filter(function(r){return r.status==='Active';}).reduce(function(a,r){var m=r.frequency==='Weekly'?r.amount*4:r.frequency==='Biweekly'?r.amount*2:r.frequency==='Quarterly'?r.amount/3:r.amount;return a+m;},0);
+  $('rec-metrics').innerHTML=mhtml('Templates',DB.recurring.length)+mhtml('Active',active,'','g')+mhtml('Paused',paused)+mhtml('Est. Monthly',fmt(monthly),'','g');
+  renderRecurringTable('');
+}
+function renderRecurringTable(sf){
+  sf=sf||'';var isOwner=currentProfile&&currentProfile.role==='owner';
+  var today=new Date();today.setHours(0,0,0,0);
+  var rows=DB.recurring.filter(function(r){return!sf||r.status===sf;});
+  $('rec-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(r){
+    var due=r.next_due?new Date(r.next_due+'T00:00:00'):null,ov=due&&due<today&&r.status==='Active';
+    var dCell=r.next_due?'<span style="color:'+(ov?'#F87171':'#fff')+';">'+fmtD(r.next_due)+(ov?' ⚠':'')+'</span>':'—';
+    var tb=r.status==='Active'?'<button class="btn btn-sm" style="font-size:11px;" onclick="toggleRecurring(\''+r.id+'\',\'Paused\')">Pause</button>':'<button class="btn btn-green btn-sm" style="font-size:11px;" onclick="toggleRecurring(\''+r.id+'\',\'Active\')">Resume</button>';
+    return'<tr><td style="font-weight:600;">'+(r.client_name||'—')+'</td><td>'+tag(r.service_type||'—')+'</td><td style="font-weight:600;">'+fmt(r.amount)+'</td><td>'+tag(r.frequency)+'</td><td>'+dCell+'</td><td style="font-size:12px;color:#64748B;">'+(r.last_generated?fmtD(r.last_generated):'Never')+'</td><td><span class="badge '+(r.status==='Active'?'b-paid':'b-pending')+'">'+r.status+'</span></td><td style="white-space:nowrap;">'+tb+(isOwner?' <span style="color:#F87171;cursor:pointer;font-size:12px;" onclick="delRec(\'recurring_invoices\',\''+r.id+'\',\''+r.client_name+'\')">Del</span>':'')+'</td></tr>';
+  }).join(''):'<tr><td colspan="8" style="text-align:center;padding:36px;color:#475569;">No recurring invoices yet.</td></tr>';
+}
+
+function renderPayments(){renderPayTable('','','');}
+function renderPayTable(srch,mf,met,imf){
+  srch=(srch||'').toLowerCase();mf=mf||'';met=met||'';imf=imf||'';
+  var isOwner=currentProfile&&currentProfile.role==='owner';
+  var rows=DB.payments.filter(function(p){
+    var ms=!srch||(p.client||'').toLowerCase().indexOf(srch)>=0||(p.inv_ref||'').toLowerCase().indexOf(srch)>=0;
+    var mfs=!mf||(p.date||'').slice(5,7)===mf;
+    var mets=!met||p.method===met;
+    var imfs=!imf||(p.inv_date||'').slice(5,7)===imf;
+    return ms&&mfs&&mets&&imfs;
+  });
+  var tA=rows.reduce(function(a,p){return a+(p.amount||0);},0);
+  var tF=rows.reduce(function(a,p){return a+(p.fee||0);},0);
+  var tN=rows.reduce(function(a,p){return a+(p.net||0);},0);
+  var lbl=(mf||met||srch||imf)?'Filtered':'Total';
+  $('p-metrics').innerHTML=mhtml(lbl+' Received',fmt(tA),'','g')+mhtml('Processing Fees',fmt(tF))+mhtml('Net Received',fmt(tN),'','g');
+  $('pay-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(p){return'<tr><td>'+fmtD(p.date)+'</td><td style="font-size:12px;color:#94A3B8;">'+(p.inv_date?fmtD(p.inv_date):'—')+'</td><td>'+(p.client||'—')+'</td><td>'+(p.inv_ref||'—')+'</td><td>'+tag(p.method)+'</td><td>'+fmt(p.amount)+'</td><td>'+fmt(p.fee)+'</td><td style="font-weight:600;color:#4ADE80;">'+fmt(p.net)+'</td><td style="font-size:11px;color:#64748B;">'+(p.created_by_name||'—')+'</td><td>'+(isOwner?'<span style="color:#F87171;cursor:pointer;font-size:12px;" onclick="delRec(\'payments\',\''+p.id+'\',\'Payment\')">Del</span>':'—')+'</td></tr>';}).join(''):'<tr><td colspan="10" style="text-align:center;padding:36px;color:#475569;">No payments yet.</td></tr>';
+}
+
+function renderExpenses(){renderExpTable('','','');}
+function renderExpTable(srch,cf,mf){
+  cf=cf||'';mf=mf||'';var isOwner=currentProfile&&currentProfile.role==='owner';
+  var rows=DB.expenses.filter(function(e){
+    var cfs=!cf||e.category===cf;
+    var mfs=!mf||(e.date||'').slice(5,7)===mf;
+    return cfs&&mfs;
+  });
+  var tE=rows.reduce(function(a,e){return a+(e.amount||0);},0);
+  var tD=rows.filter(function(e){return e.tax_ded==='Yes';}).reduce(function(a,e){return a+(e.amount||0);},0);
+  var lbl=(cf||mf)?'Filtered':'Total';
+  $('e-metrics').innerHTML=mhtml(lbl+' Expenses',fmt(tE),'','r')+mhtml('Tax Deductible',fmt(tD))+mhtml('Entries',rows.length);
+  $('exp-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(e){return'<tr><td>'+fmtD(e.date)+'</td><td>'+(e.vendor||'—')+'</td><td>'+tag(e.category)+'</td><td style="color:#94A3B8;font-size:12px;">'+(e.description||'—')+'</td><td style="font-weight:600;">'+fmt(e.amount)+'</td><td>'+badge(e.tax_ded==='Yes'?'Paid':e.tax_ded==='Partial'?'Partial':'Overdue')+'</td><td style="font-size:11px;color:#64748B;">'+(e.created_by_name||'—')+'</td><td>'+(isOwner?'<span style="color:#F87171;cursor:pointer;font-size:12px;" onclick="delRec(\'expenses\',\''+e.id+'\',\''+(e.vendor||'Expense')+'\')">Del</span>':'—')+'</td></tr>';}).join(''):'<tr><td colspan="8" style="text-align:center;padding:36px;color:#475569;">No expenses yet.</td></tr>';
+}
+
+function renderClients(){
+  var tA=DB.clients.filter(function(c){return c.status==='Active';}).length;
+  var svcs=new Set(DB.clients.map(function(c){return c.service_type;}).filter(Boolean));
+  $('cl-metrics').innerHTML=mhtml('Total Clients',DB.clients.length)+mhtml('Active',tA,'','g')+mhtml('Inactive',DB.clients.length-tA)+mhtml('Service Types',svcs.size);
+  renderClientsTable('','');
+}
+function renderClientsTable(srch,sf){
+  srch=(srch||'').toLowerCase();sf=sf||'';var isOwner=currentProfile&&currentProfile.role==='owner';
+  var rows=DB.clients.filter(function(c){return(!srch||(c.name||'').toLowerCase().indexOf(srch)>=0)&&(!sf||c.status===sf);});
+  $('cl-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(c){return'<tr><td style="font-weight:600;">'+(c.name||'—')+'</td><td>'+(c.phone||'—')+'</td><td style="font-size:12px;color:#94A3B8;">'+(c.email||'—')+'</td><td>'+(c.service_type?tag(c.service_type):'—')+'</td><td><span class="badge '+(c.status==='Active'?'b-paid':'b-pending')+'">'+(c.status||'Active')+'</span></td><td style="font-size:12px;color:#64748B;">'+(c.notes||'—')+'</td><td>'+(isOwner?'<span style="color:#F87171;cursor:pointer;font-size:12px;" onclick="delRec(\'clients\',\''+c.id+'\',\''+c.name+'\')">Del</span>':'—')+'</td></tr>';}).join(''):'<tr><td colspan="7" style="text-align:center;padding:36px;color:#475569;">No clients yet.</td></tr>';
+}
+
+function renderUnits(){
+  var total=DB.units.length;
+  var pending=DB.units.filter(function(u){return u.status==='Pending';}).length;
+  var cleaned=DB.units.filter(function(u){return u.status==='Cleaned';}).length;
+  var props=new Set(DB.units.map(function(u){return u.property_name;}).filter(Boolean)).size;
+  $('units-metrics').innerHTML=mhtml('Total Units',total)+mhtml('Pending',pending,'','r')+mhtml('Cleaned',cleaned,'','g')+mhtml('Properties',props);
+  populatePropertyFilter();renderUnitsTable('','','','');
+}
+function populatePropertyFilter(){
+  var sel=$('units-pf');if(!sel)return;
+  var props=[...new Set(DB.units.map(function(u){return u.property_name||'';}).filter(Boolean))].sort();
+  var cur=sel.value;
+  sel.innerHTML='<option value="">All Properties</option>'+props.map(function(p){return'<option value="'+p+'"'+(p===cur?' selected':'')+'>'+p+'</option>';}).join('');
+}
+function renderUnitsTable(srch,sf,mf,pf){
+  srch=(srch||'').toLowerCase();sf=sf||'';mf=mf||'';pf=pf||'';
+  var isOwner=currentProfile&&currentProfile.role==='owner';
+  populatePropertyFilter();
+  var rows=DB.units.filter(function(u){
+    var ms=!srch||(u.property_name||'').toLowerCase().indexOf(srch)>=0||(u.unit_num||'').toLowerCase().indexOf(srch)>=0||(u.work_order||'').toLowerCase().indexOf(srch)>=0;
+    var fs=!sf||u.status===sf;
+    var dateField=u.date_requested||u.date_cleaned||u.move_in_date||'';
+    var month=dateField?dateField.slice(5,7):'';
+    var mfs=!mf||month===mf;
+    var pfs=!pf||(u.property_name||'')===pf;
+    return ms&&fs&&mfs&&pfs;
+  });
+  var tbody=$('units-tbody');if(!tbody)return;
+  if(!rows.length){tbody.innerHTML='<tr><td colspan="11" style="text-align:center;padding:36px;color:#475569;">No units yet. Click "+ Add New".</td></tr>';return;}
+  var h='',ts='padding:9px 12px;border-bottom:1px solid #1A2030;color:#fff;white-space:nowrap;';
+  for(var x=0;x<rows.length;x++){
+    var u=rows[x];
+    var sc={Pending:'b-pending',Cleaned:'b-paid',Cancelled:'b-overdue'};
+    h+='<tr>';
+    h+='<td style="'+ts+'font-weight:600;">'+(u.property_name||'—')+'</td>';
+    h+='<td style="'+ts+'">'+(u.work_order||'—')+'</td>';
+    h+='<td style="'+ts+'">'+(u.unit_num||'—')+'</td>';
+    h+='<td style="'+ts+'">'+(u.unit_size?tag(u.unit_size):'—')+'</td>';
+    h+='<td style="'+ts+'">'+(u.move_in_date?fmtD(u.move_in_date):'—')+'</td>';
+    h+='<td style="'+ts+'">'+(u.date_requested?fmtD(u.date_requested):'—')+'</td>';
+    h+='<td style="'+ts+';color:'+(u.date_cleaned?'#4ADE80':'#64748B')+'">'+(u.date_cleaned?fmtD(u.date_cleaned):'—')+'</td>';
+    h+='<td style="'+ts+'">'+(u.requested_via?tag(u.requested_via):'—')+'</td>';
+    h+='<td style="'+ts+'"><span class="badge '+(sc[u.status]||'b-pending')+'">'+(u.status||'Pending')+'</span></td>';
+    h+='<td style="padding:9px 12px;border-bottom:1px solid #1A2030;color:#94A3B8;font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(u.comments||'—')+'</td>';
+    h+='<td style="'+ts+'">';
+    if(u.status==='Pending'){h+='<button onclick="markUnitCleaned(\''+u.id+'\')" style="background:rgba(74,222,128,.15);border:1px solid #4ADE80;color:#4ADE80;font-size:11px;padding:4px 9px;border-radius:20px;font-weight:600;cursor:pointer;margin-right:3px;">✓ Cleaned</button>';}
+    if(isOwner){h+='<button onclick="delRec(\'units\',\''+u.id+'\',\''+(u.property_name||'Unit')+' '+u.unit_num+'\')" style="background:rgba(248,113,113,.15);border:1px solid #F87171;color:#F87171;font-size:11px;padding:4px 9px;border-radius:20px;font-weight:600;cursor:pointer;">Del</button>';}
+    h+='</td></tr>';
+  }
+  tbody.innerHTML=h;
+}
+function markUnitCleaned(id){
+  var uid=currentProfile?currentProfile.id:null,today=new Date().toISOString().slice(0,10);
+  sbUpdate('units',id,{status:'Cleaned',date_cleaned:today,updated_by:uid}).then(function(){
+    var idx=DB.units.findIndex(function(u){return u.id===id;});
+    if(idx>=0){DB.units[idx].status='Cleaned';DB.units[idx].date_cleaned=today;}
+    return logAudit('UPDATE','units',id,'Unit marked as Cleaned',null,null);
+  }).then(function(){showToast('Unit marked as cleaned');renderUnits();}).catch(function(e){showToast('Error: '+e.message,'#EF4444');});
+}
+
+function renderPayroll(){
+  var ps=[];DB.payroll.forEach(function(p){if(p.period&&ps.indexOf(p.period)<0)ps.push(p.period);});
+  var sel=$('pr-sf');var cv=sel.value;sel.innerHTML='<option value="">All Periods</option>'+ps.map(function(p){return'<option>'+p+'</option>';}).join('');if(cv)sel.value=cv;
+  renderPrTable(cv||'');
+}
+function renderPrTable(period){
+  period=period||'';var isOwner=currentProfile&&currentProfile.role==='owner';
+  var rows=DB.payroll.filter(function(p){return!period||p.period===period;});
+  var tG=rows.reduce(function(a,p){return a+(p.gross||0);},0),tN=rows.reduce(function(a,p){return a+(p.net||0);},0),tD=rows.reduce(function(a,p){return a+(p.ded||0);},0);
+  var lbl=period?'Period':'All';
+  $('pr-metrics').innerHTML=mhtml(lbl+' Employees',new Set(rows.map(function(p){return p.name;}).filter(Boolean)).size)+mhtml('Gross Payroll',fmt(tG))+mhtml('Deductions',fmt(tD))+mhtml('Net Payroll',fmt(tN),'','g');
+  $('pr-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(p){return'<tr><td style="font-weight:600;">'+(p.name||'—')+'</td><td>'+tag(p.role||'—')+'</td><td>'+(p.period||'—')+'</td><td>'+(p.hours||0)+'</td><td style="font-weight:600;">'+fmt(p.gross)+'</td><td style="color:#F87171;">'+fmt(p.ded)+'</td><td style="font-weight:600;color:#4ADE80;">'+fmt(p.net)+'</td><td style="font-size:11px;color:#64748B;">'+(p.created_by_name||'—')+'</td><td>'+(isOwner?'<span style="color:#F87171;cursor:pointer;font-size:12px;" onclick="delRec(\'payroll\',\''+p.id+'\',\''+p.name+'\')">Del</span>':'—')+'</td></tr>';}).join(''):'<tr><td colspan="9" style="text-align:center;padding:36px;color:#475569;">No payroll entries yet.</td></tr>';
+}
+
+function renderPL(){
+  var tR=DB.payments.reduce(function(a,p){return a+(p.net||0);},0),tE=DB.expenses.reduce(function(a,e){return a+(e.amount||0);},0),net=tR-tE;
+  $('pl-metrics').innerHTML=mhtml('Collected Revenue',fmt(tR),'','g')+mhtml('Total Expenses',fmt(tE),'','r')+mhtml('Net Income',fmt(net),'',net>=0?'g':'r');
+  var sc={};DB.invoices.forEach(function(i){sc[i.service]=(sc[i.service]||0)+(i.total||0);});
+  $('pl-rev').innerHTML=bars(Object.entries(sc).sort(function(a,b){return b[1]-a[1];}).map(function(x){return{l:x[0],v:x[1]};}),'linear-gradient(90deg,#22C55E,#4ADE80)');
+  var ec={};DB.expenses.forEach(function(e){ec[e.category]=(ec[e.category]||0)+(e.amount||0);});
+  $('pl-exp').innerHTML=bars(Object.entries(ec).sort(function(a,b){return b[1]-a[1];}).map(function(x){return{l:x[0],v:x[1]};}),'linear-gradient(90deg,#EF4444,#F87171)');
+  var mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var gR=function(mi){return DB.payments.filter(function(p){return p.date&&new Date(p.date+'T00:00:00').getMonth()===mi;}).reduce(function(a,p){return a+(p.net||0);},0);};
+  var gE=function(mi){return DB.expenses.filter(function(e){return e.date&&new Date(e.date+'T00:00:00').getMonth()===mi;}).reduce(function(a,e){return a+(e.amount||0);},0);};
+  $('pl-tbl').querySelector('tbody').innerHTML=[{l:'Revenue',vals:mo.map(function(_,mi){return gR(mi);})},{l:'Expenses',vals:mo.map(function(_,mi){return gE(mi);})},{l:'Net Income',vals:mo.map(function(_,mi){return gR(mi)-gE(mi);})}].map(function(r){var a=r.vals.reduce(function(s,x){return s+x;},0),isN=r.l==='Net Income';return'<tr><td style="font-weight:600;">'+r.l+'</td>'+r.vals.map(function(x){return'<td style="color:'+(isN?(x>=0?'#4ADE80':'#F87171'):'#fff')+'">'+(x?fmt(x):'—')+'</td>';}).join('')+'<td style="font-weight:600;color:'+(isN?(a>=0?'#4ADE80':'#F87171'):'#fff')+';">'+fmt(a)+'</td></tr>';}).join('');
+}
+
+function renderAuditTable(sf){
+  sf=sf||'';
+  var rows=DB.audit.filter(function(a){return!sf||a.action===sf;});
+  var tC=DB.audit.filter(function(a){return a.action==='CREATE';}).length,tU=DB.audit.filter(function(a){return a.action==='UPDATE';}).length,tD2=DB.audit.filter(function(a){return a.action==='DELETE';}).length;
+  $('au-metrics').innerHTML=mhtml('Total Actions',DB.audit.length)+mhtml('Creates',tC,'','g')+mhtml('Updates',tU)+mhtml('Deletes',tD2,'','r');
+  $('au-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(a){return'<tr><td style="white-space:nowrap;font-size:12px;color:#94A3B8;">'+fmtDT(a.created_at)+'</td><td style="font-weight:600;">'+(a.user_name||'—')+'</td><td>'+badge(a.action)+'</td><td>'+(a.table_name?tag(a.table_name):'—')+'</td><td style="color:#94A3B8;font-size:12px;">'+(a.record_summary||'—')+'</td></tr>';}).join(''):'<tr><td colspan="5" style="text-align:center;padding:36px;color:#475569;">No activity logged yet.</td></tr>';
+}
+
+function delRec(table,id,summary){
+  if(!confirm('Delete this record? This cannot be undone.'))return;
+  var old=DB[table]?DB[table].find(function(r){return r.id===id;}):null;
+  sbDelete(table,id).then(function(){return logAudit('DELETE',table,id,summary,old,null);}).then(function(){
+    DB[table]=DB[table].filter(function(r){return r.id!==id;});showToast('Record deleted');nav(currentPage);
+  }).catch(function(e){showToast('Delete failed: '+e.message,'#EF4444');});
+}
+
+var SVCS=['Residential Cleaning','Commercial Cleaning','Deep Cleaning / Move-Out','Recurring Contract','Other'];
+var CATS=['Cleaning Supplies','Equipment','Fuel/Vehicle','Insurance','Marketing','Office/Admin','Payroll','Rent/Utilities','Software','Uniforms/PPE','Professional Fees','Subcontractor','Other'];
+var METHS=['Cash','Check','Credit Card','ACH/Bank Transfer','Zelle','Venmo','Other'];
+function svcOpts(){return SVCS.map(function(s){return'<option>'+s+'</option>';}).join('');}
+function methOpts(){return METHS.map(function(m){return'<option>'+m+'</option>';}).join('');}
+function clientOpts(){return'<option value="">— Select Client —</option>'+DB.clients.map(function(c){return'<option>'+c.name+'</option>';}).join('');}
+
+function openAdd(){
+  if(currentPage==='payments')openPayModal();
+  else if(currentPage==='expenses')openExpModal();
+  else if(currentPage==='payroll')openPrModal();
+  else if(currentPage==='clients')openClientModal();
+  else if(currentPage==='units')openUnitsModal();
+  else if(currentPage==='schedule')openJobModal();
+  else if(currentPage==='recurring')openRecurringModal();
+  else openInvModal();
+}
+function closeModal(){$('modal').classList.remove('open');}
+
+function openInvModal(){currentModal='invoice';$('modal-title').textContent='Add Invoice';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Invoice #</label><input class="finp" id="f-num" placeholder="INV-001"/></div><div class="fg"><label class="fl">Client Name</label><input class="finp" id="f-client"/></div></div><div class="frow"><div class="fg"><label class="fl">Service</label><select class="finp" id="f-svc">'+svcOpts()+'</select></div><div class="fg"><label class="fl">Status</label><select class="finp" id="f-status"><option>Pending</option><option>Paid</option><option>Partial</option></select></div></div><div class="frow"><div class="fg"><label class="fl">Invoice Date</label><input type="date" class="finp" id="f-idate"/></div><div class="fg"><label class="fl">Due Date</label><input type="date" class="finp" id="f-ddate"/></div></div><div class="frow"><div class="fg"><label class="fl">Amount ($)</label><input type="number" class="finp" id="f-amt" step="0.01" placeholder="0.00"/></div><div class="fg"><label class="fl">Tax ($)</label><input type="number" class="finp" id="f-tax" step="0.01" placeholder="0.00"/></div></div><div class="frow"><div class="fg"><label class="fl">Paid ($)</label><input type="number" class="finp" id="f-paid" step="0.01" placeholder="0.00"/></div><div class="fg"><label class="fl">Notes</label><input class="finp" id="f-notes" placeholder="Optional"/></div></div>';$('modal').classList.add('open');}
+function openPayModal(){currentModal='payment';$('modal-title').textContent='Record Payment';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Date</label><input type="date" class="finp" id="f-pdate"/></div><div class="fg"><label class="fl">Client Name</label><input class="finp" id="f-pclient"/></div></div><div class="frow"><div class="fg"><label class="fl">Invoice # Ref</label><input class="finp" id="f-pinvref" placeholder="INV-001"/></div><div class="fg"><label class="fl">Period</label><input class="finp" id="f-pperiod" placeholder="April 2025"/></div></div><div class="frow"><div class="fg"><label class="fl">Method</label><select class="finp" id="f-pmeth">'+methOpts()+'</select></div><div class="fg"><label class="fl">Amount ($)</label><input type="number" class="finp" id="f-pamt" step="0.01" placeholder="0.00"/></div></div><div class="frow"><div class="fg"><label class="fl">Fee ($)</label><input type="number" class="finp" id="f-pfee" step="0.01" placeholder="0.00"/></div><div class="fg"><label class="fl">Notes</label><input class="finp" id="f-pnotes" placeholder="Optional"/></div></div>';$('modal').classList.add('open');}
+function openExpModal(){currentModal='expense';$('modal-title').textContent='Add Expense';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Date</label><input type="date" class="finp" id="f-edate"/></div><div class="fg"><label class="fl">Vendor</label><input class="finp" id="f-evendor"/></div></div><div class="frow"><div class="fg"><label class="fl">Category</label><select class="finp" id="f-ecat">'+CATS.map(function(c){return'<option>'+c+'</option>';}).join('')+'</select></div><div class="fg"><label class="fl">Amount ($)</label><input type="number" class="finp" id="f-eamt" step="0.01" placeholder="0.00"/></div></div><div class="frow"><div class="fg"><label class="fl">Method</label><select class="finp" id="f-emeth"><option>Cash</option><option>Check</option><option>Credit Card</option><option>ACH</option><option>Debit Card</option></select></div><div class="fg"><label class="fl">Tax Deductible?</label><select class="finp" id="f-etaxded"><option>Yes</option><option>No</option><option>Partial</option></select></div></div><div class="frow ffull"><div class="fg"><label class="fl">Description</label><input class="finp" id="f-edesc" placeholder="Brief description"/></div></div>';$('modal').classList.add('open');}
+function openPrModal(){currentModal='payroll';$('modal-title').textContent='Add Payroll Entry';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Employee Name</label><input class="finp" id="f-prname"/></div><div class="fg"><label class="fl">Role</label><input class="finp" id="f-prrole" placeholder="Field Staff"/></div></div><div class="frow"><div class="fg"><label class="fl">Pay Period</label><input class="finp" id="f-prperiod" placeholder="April 2025"/></div><div class="fg"><label class="fl">Pay Type</label><select class="finp" id="f-prtype"><option>Hourly</option><option>Salary</option></select></div></div><div class="frow"><div class="fg"><label class="fl">Rate ($/hr)</label><input type="number" class="finp" id="f-prrate" step="0.01" placeholder="0.00"/></div><div class="fg"><label class="fl">Hours</label><input type="number" class="finp" id="f-prhours" step="0.5" placeholder="0"/></div></div><div class="frow"><div class="fg"><label class="fl">Overtime ($)</label><input type="number" class="finp" id="f-prot" step="0.01" placeholder="0.00"/></div><div class="fg"><label class="fl">Bonus ($)</label><input type="number" class="finp" id="f-prbonus" step="0.01" placeholder="0.00"/></div></div><div class="frow ffull"><div class="fg"><label class="fl">Deductions ($)</label><input type="number" class="finp" id="f-prded" step="0.01" placeholder="0.00"/></div></div>';$('modal').classList.add('open');}
+function openClientModal(){currentModal='client';$('modal-title').textContent='Add Client';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Client Name</label><input class="finp" id="f-cname" placeholder="Full name or business"/></div><div class="fg"><label class="fl">Status</label><select class="finp" id="f-cstatus"><option>Active</option><option>Inactive</option></select></div></div><div class="frow"><div class="fg"><label class="fl">Phone</label><input class="finp" id="f-cphone" placeholder="(555) 000-0000"/></div><div class="fg"><label class="fl">Email</label><input type="email" class="finp" id="f-cemail"/></div></div><div class="frow ffull"><div class="fg"><label class="fl">Address</label><input class="finp" id="f-caddr" placeholder="123 Main St"/></div></div><div class="frow ffull"><div class="fg"><label class="fl">Service Type</label><select class="finp" id="f-csvc"><option value=""></option>'+svcOpts()+'</select></div></div><div class="frow ffull"><div class="fg"><label class="fl">Notes</label><input class="finp" id="f-cnotes" placeholder="Any notes…"/></div></div>';$('modal').classList.add('open');}
+function openRecurringModal(){currentModal='recurring';$('modal-title').textContent='Add Recurring Invoice';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Client</label><select class="finp" id="f-rclient">'+clientOpts()+'</select></div><div class="fg"><label class="fl">Service Type</label><select class="finp" id="f-rsvc"><option></option>'+svcOpts()+'</select></div></div><div class="frow"><div class="fg"><label class="fl">Amount ($)</label><input type="number" class="finp" id="f-ramt" step="0.01" placeholder="0.00"/></div><div class="fg"><label class="fl">Tax ($)</label><input type="number" class="finp" id="f-rtax" step="0.01" placeholder="0.00"/></div></div><div class="frow"><div class="fg"><label class="fl">Frequency</label><select class="finp" id="f-rfreq"><option>Weekly</option><option>Biweekly</option><option selected>Monthly</option><option>Quarterly</option></select></div><div class="fg"><label class="fl">First Due Date</label><input type="date" class="finp" id="f-rnext"/></div></div><div class="frow ffull"><div class="fg"><label class="fl">Notes</label><input class="finp" id="f-rnotes" placeholder="Optional"/></div></div>';$('modal').classList.add('open');}
+function openJobModal(){currentModal='job';$('modal-title').textContent='Add Job';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Job Title</label><input class="finp" id="f-jtitle" placeholder="e.g. Weekly Clean"/></div><div class="fg"><label class="fl">Client</label><select class="finp" id="f-jclient">'+clientOpts()+'</select></div></div><div class="frow"><div class="fg"><label class="fl">Job Date</label><input type="date" class="finp" id="f-jdate"/></div><div class="fg"><label class="fl">Service Type</label><select class="finp" id="f-jsvc"><option></option>'+svcOpts()+'</select></div></div><div class="frow"><div class="fg"><label class="fl">Start Time</label><input type="time" class="finp" id="f-jstart"/></div><div class="fg"><label class="fl">End Time</label><input type="time" class="finp" id="f-jend"/></div></div><div class="frow"><div class="fg"><label class="fl">Assigned To</label><input class="finp" id="f-jassign" placeholder="Staff member name"/></div><div class="fg"><label class="fl">Status</label><select class="finp" id="f-jstatus"><option>Scheduled</option><option>In Progress</option><option>Completed</option><option>Cancelled</option></select></div></div><div class="frow ffull"><div class="fg"><label class="fl">Address</label><input class="finp" id="f-jaddr" placeholder="Job address"/></div></div><div class="frow ffull"><div class="fg"><label class="fl">Notes</label><input class="finp" id="f-jnotes" placeholder="Any notes…"/></div></div>';$('modal').classList.add('open');}
+function openUnitsModal(){currentModal='unit';$('modal-title').textContent='Add Unit';$('modal-body').innerHTML='<div class="frow"><div class="fg"><label class="fl">Property Name</label><input class="finp" id="f-uprop" placeholder="e.g. Maple Ridge Apartments"/></div><div class="fg"><label class="fl">Work Order #</label><input class="finp" id="f-uwo" placeholder="WO-001"/></div></div><div class="frow"><div class="fg"><label class="fl">Unit #</label><input class="finp" id="f-unum" placeholder="e.g. 204"/></div><div class="fg"><label class="fl">Unit Size</label><select class="finp" id="f-usize"><option></option><option>Studio</option><option>1 Bedroom</option><option>2 Bedroom</option><option>3 Bedroom</option><option>4 Bedroom</option><option>Townhouse</option><option>Other</option></select></div></div><div class="frow"><div class="fg"><label class="fl">Move In Date</label><input type="date" class="finp" id="f-umove"/></div><div class="fg"><label class="fl">Date Requested</label><input type="date" class="finp" id="f-ureq"/></div></div><div class="frow"><div class="fg"><label class="fl">Date Cleaned</label><input type="date" class="finp" id="f-uclean"/></div><div class="fg"><label class="fl">Requested Via</label><select class="finp" id="f-uvia"><option></option><option>Phone</option><option>Email</option><option>Text</option><option>App</option><option>Walk-in</option><option>Other</option></select></div></div><div class="frow"><div class="fg"><label class="fl">Status</label><select class="finp" id="f-ustatus"><option>Pending</option><option>Cleaned</option><option>Cancelled</option></select></div></div><div class="frow ffull"><div class="fg"><label class="fl">Comments</label><input class="finp" id="f-ucomments" placeholder="Any notes…"/></div></div>';$('modal').classList.add('open');}
+
+function saveModal(){
+  var btn=$('save-btn');
+  btn.textContent='Saving…';btn.disabled=true;
+  var uid=currentProfile?currentProfile.id:null;
+  var uname=currentProfile?currentProfile.full_name:'Unknown';
+  var p=Promise.resolve();
+
+  if(currentModal==='invoice'){
+    var ia=gn('f-amt'),it=gn('f-tax'),ip=gn('f-paid');
+    var ir={num:gv('f-num')||'INV-'+(DB.invoices.length+1).toString().padStart(3,'0'),client:gv('f-client'),service:gv('f-svc')||SVCS[0],status:gv('f-status')||'Pending',inv_date:gv('f-idate')||null,due_date:gv('f-ddate')||null,amount:ia,tax:it,total:+(ia+it).toFixed(2),paid:ip,balance:+((ia+it)-ip).toFixed(2),notes:gv('f-notes'),created_by:uid,updated_by:uid};
+    p=sbInsert('invoices',ir).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.invoices.unshift(ins);return logAudit('CREATE','invoices',ins.id,ins.num+' · '+(ins.client||'')+' · '+fmt(ins.total),null,ins);}).then(function(){closeModal();showToast('Invoice saved');nav('invoices');});
+
+  }else if(currentModal==='payment'){
+    var pa=gn('f-pamt'),pf=gn('f-pfee');
+    var pr={date:gv('f-pdate')||null,client:gv('f-pclient'),inv_ref:gv('f-pinvref'),period:gv('f-pperiod'),method:gv('f-pmeth')||METHS[0],amount:pa,fee:pf,net:+(pa-pf).toFixed(2),notes:gv('f-pnotes'),created_by:uid,updated_by:uid};
+    p=sbInsert('payments',pr).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.payments.unshift(ins);return logAudit('CREATE','payments',ins.id,(ins.client||'')+' · '+fmt(ins.net),null,ins);}).then(function(){closeModal();showToast('Payment recorded');nav('payments');});
+
+  }else if(currentModal==='expense'){
+    var er={date:gv('f-edate')||null,vendor:gv('f-evendor'),category:gv('f-ecat')||CATS[0],description:gv('f-edesc'),method:gv('f-emeth')||'Cash',amount:gn('f-eamt'),tax_ded:gv('f-etaxded')||'Yes',created_by:uid,updated_by:uid};
+    p=sbInsert('expenses',er).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.expenses.unshift(ins);return logAudit('CREATE','expenses',ins.id,(ins.vendor||'')+' · '+fmt(ins.amount),null,ins);}).then(function(){closeModal();showToast('Expense saved');nav('expenses');});
+
+  }else if(currentModal==='payroll'){
+    var prr=gn('f-prrate'),prh=gn('f-prhours'),prot=gn('f-prot'),prb=gn('f-prbonus'),prd=gn('f-prded');
+    var preg=+(prr*Math.min(prh,40)).toFixed(2),pgross=+(preg+prot+prb).toFixed(2);
+    var prec={name:gv('f-prname'),role:gv('f-prrole'),period:gv('f-prperiod'),pay_type:gv('f-prtype')||'Hourly',rate:prr,hours:prh,reg_pay:preg,over_pay:prot,bonus:prb,gross:pgross,ded:prd,net:+(pgross-prd).toFixed(2),created_by:uid,updated_by:uid};
+    p=sbInsert('payroll',prec).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.payroll.unshift(ins);return logAudit('CREATE','payroll',ins.id,(ins.name||'')+' · '+fmt(ins.net),null,ins);}).then(function(){closeModal();showToast('Payroll saved');nav('payroll');});
+
+  }else if(currentModal==='client'){
+    var cr={name:gv('f-cname'),status:gv('f-cstatus')||'Active',phone:gv('f-cphone'),email:gv('f-cemail'),address:gv('f-caddr'),service_type:gv('f-csvc')||'',notes:gv('f-cnotes'),created_by:uid,updated_by:uid};
+    p=sbInsert('clients',cr).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.clients.unshift(ins);return logAudit('CREATE','clients',ins.id,ins.name||'New Client',null,ins);}).then(function(){closeModal();showToast('Client saved');nav('clients');});
+
+  }else if(currentModal==='recurring'){
+    var rra=gn('f-ramt'),rrt=gn('f-rtax');
+    var rrec={client_name:gv('f-rclient'),service_type:gv('f-rsvc'),amount:rra,tax:rrt,frequency:gv('f-rfreq')||'Monthly',next_due:gv('f-rnext'),status:'Active',notes:gv('f-rnotes'),created_by:uid,updated_by:uid};
+    p=sbInsert('recurring_invoices',rrec).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.recurring.unshift(ins);return logAudit('CREATE','recurring_invoices',ins.id,(ins.client_name||'')+' · '+ins.frequency+' · '+fmt(ins.amount),null,ins);}).then(function(){closeModal();showToast('Recurring saved');nav('recurring');});
+
+  }else if(currentModal==='job'){
+    var jr={title:gv('f-jtitle')||gv('f-jclient')+' Job',client_name:gv('f-jclient'),service_type:gv('f-jsvc'),job_date:gv('f-jdate'),start_time:gv('f-jstart')||null,end_time:gv('f-jend')||null,assigned_to:gv('f-jassign'),status:gv('f-jstatus')||'Scheduled',address:gv('f-jaddr'),notes:gv('f-jnotes'),created_by:uid,updated_by:uid};
+    p=sbInsert('jobs',jr).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.jobs.unshift(ins);return logAudit('CREATE','jobs',ins.id,(ins.client_name||ins.title)+' · '+fmtD(ins.job_date),null,ins);}).then(function(){closeModal();showToast('Job added');renderSchedule();});
+
+  }else if(currentModal==='unit'){
+    var ur={property_name:gv('f-uprop'),work_order:gv('f-uwo'),unit_num:gv('f-unum'),unit_size:gv('f-usize'),move_in_date:gv('f-umove')||null,date_requested:gv('f-ureq')||null,date_cleaned:gv('f-uclean')||null,requested_via:gv('f-uvia'),status:gv('f-ustatus')||'Pending',comments:gv('f-ucomments'),created_by:uid,updated_by:uid};
+    p=sbInsert('units',ur).then(function(res){var ins=Object.assign({},res[0],{created_by_name:uname});DB.units.unshift(ins);return logAudit('CREATE','units',ins.id,(ins.property_name||'')+(ins.unit_num?' Unit '+ins.unit_num:''),null,ins);}).then(function(){closeModal();showToast('Unit saved');nav('units');});
+  }
+
+  p.catch(function(e){showToast('Save failed: '+e.message,'#EF4444');});
+  p.then(function(){btn.textContent='Save';btn.disabled=false;});
+}
+
+function openPaid(id){
+  paidId=id;var inv=DB.invoices.find(function(i){return i.id===id;});
+  $('paid-label').textContent=inv.num+(inv.client?' ('+inv.client+')':'');
+  $('paid-date').value=new Date().toISOString().slice(0,10);$('paid-fee').value='';$('paid-notes').value='';
+  $('paid-modal').classList.add('open');
+}
+function closePaid(){$('paid-modal').classList.remove('open');}
+function confirmPaid(){
+  var inv=DB.invoices.find(function(i){return i.id===paidId;});if(!inv)return;
+  var fee=parseFloat($('paid-fee').value)||0,amt=inv.balance||0;
+  var uid=currentProfile?currentProfile.id:null,uname=currentProfile?currentProfile.full_name:'Unknown';
+  var pr={date:$('paid-date').value||null,client:inv.client||'',inv_ref:inv.num,period:'',method:$('paid-method').value,amount:amt,fee:fee,net:+(amt-fee).toFixed(2),notes:$('paid-notes').value||'Marked paid',created_by:uid,updated_by:uid};
+  sbInsert('payments',pr).then(function(pres){
+    DB.payments.unshift(Object.assign({},pres[0],{created_by_name:uname}));
+    var oldInv=Object.assign({},inv);
+    return sbUpdate('invoices',paidId,{paid:inv.total,balance:0,status:'Paid',updated_by:uid}).then(function(){
+      var idx=DB.invoices.findIndex(function(i){return i.id===paidId;});
+      DB.invoices[idx]=Object.assign({},inv,{paid:inv.total,balance:0,status:'Paid'});
+      return logAudit('UPDATE','invoices',paidId,inv.num+' marked as Paid',oldInv,DB.invoices[idx]);
+    });
+  }).then(function(){closePaid();showToast(inv.num+' marked as paid');nav('invoices');}).catch(function(e){showToast('Error: '+e.message,'#EF4444');});
+}
+
+function toggleRecurring(id,newStatus){
+  var uid=currentProfile?currentProfile.id:null;
+  sbUpdate('recurring_invoices',id,{status:newStatus,updated_by:uid}).then(function(){
+    var idx=DB.recurring.findIndex(function(r){return r.id===id;});if(idx>=0)DB.recurring[idx].status=newStatus;
+    return logAudit('UPDATE','recurring_invoices',id,'Recurring '+newStatus,null,null);
+  }).then(function(){showToast('Recurring invoice '+newStatus.toLowerCase());renderRecurring();}).catch(function(e){showToast('Error: '+e.message,'#EF4444');});
+}
+
+function nextDueDate(freq,fromDate){
+  var d=new Date(fromDate+'T00:00:00');
+  if(freq==='Weekly')d.setDate(d.getDate()+7);else if(freq==='Biweekly')d.setDate(d.getDate()+14);
+  else if(freq==='Monthly')d.setMonth(d.getMonth()+1);else if(freq==='Quarterly')d.setMonth(d.getMonth()+3);
+  return d.toISOString().slice(0,10);
+}
+function checkAndGenerateRecurring(manual){
+  if(!DB.recurring||!DB.recurring.length){if(manual)showToast('No recurring invoices set up');return Promise.resolve();}
+  var today=new Date();today.setHours(0,0,0,0);
+  var uid=currentProfile?currentProfile.id:null,uname=currentProfile?currentProfile.full_name:'System';
+  var generated=0,chain=Promise.resolve();
+  DB.recurring.forEach(function(r,i){
+    if(r.status!=='Active'||!r.next_due)return;
+    if(new Date(r.next_due+'T00:00:00')>today)return;
+    chain=chain.then(function(){
+      var a=r.amount||0,t=r.tax||0;
+      var rec={num:'INV-REC-'+(DB.invoices.length+generated+1).toString().padStart(3,'0'),client:r.client_name,service:r.service_type||'Recurring Contract',status:'Pending',inv_date:r.next_due,due_date:r.next_due,amount:a,tax:t,total:+(a+t).toFixed(2),paid:0,balance:+(a+t).toFixed(2),notes:'Auto-generated'+(r.notes?' — '+r.notes:''),created_by:uid,updated_by:uid};
+      return sbInsert('invoices',rec).then(function(res){
+        DB.invoices.unshift(Object.assign({},res[0],{created_by_name:uname}));generated++;
+        var newNext=nextDueDate(r.frequency,r.next_due);
+        return sbUpdate('recurring_invoices',r.id,{last_generated:r.next_due,next_due:newNext,updated_by:uid}).then(function(){DB.recurring[i].last_generated=r.next_due;DB.recurring[i].next_due=newNext;});
+      }).catch(function(e){console.warn('Recurring gen failed:',e);});
+    });
+  });
+  return chain.then(function(){
+    if(generated>0){showToast(generated+' recurring invoice'+(generated>1?'s':'')+' generated');if(currentPage==='invoices')renderInvoices();if(currentPage==='dashboard')renderDash();}
+    else if(manual)showToast('No invoices due yet');
+  });
+}
+
+function changeMonth(dir,goToday){
+  if(goToday){calYear=new Date().getFullYear();calMonth=new Date().getMonth();}
+  else{calMonth+=dir;if(calMonth>11){calMonth=0;calYear++;}else if(calMonth<0){calMonth=11;calYear--;}}
+  renderSchedule();
+}
+function loadSchedule(){sbGet('jobs').then(function(j){DB.jobs=j||[];}).catch(function(){DB.jobs=[];}).then(function(){renderSchedule();});}
+function renderSchedule(){
+  var view=$('sch-view')?$('sch-view').value:'month';
+  $('sch-metrics').innerHTML=mhtml('Total Jobs',DB.jobs.length)+mhtml('Scheduled',DB.jobs.filter(function(j){return j.status==='Scheduled';}).length)+mhtml('In Progress',DB.jobs.filter(function(j){return j.status==='In Progress';}).length,'','g')+mhtml('Completed',DB.jobs.filter(function(j){return j.status==='Completed';}).length);
+  var months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('cal-title').textContent=months[calMonth]+' '+calYear;
+  if(view==='list'){$('cal-grid-wrap').style.display='none';$('cal-list-wrap').style.display='block';renderJobList('');}
+  else{$('cal-grid-wrap').style.display='block';$('cal-list-wrap').style.display='none';renderCalGrid();}
+}
+function renderCalGrid(){
+  var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var firstDay=new Date(calYear,calMonth,1).getDay(),daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  var today=new Date();today.setHours(0,0,0,0);
+  var h='<div style="display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid #1E2535;">';
+  days.forEach(function(d){h+='<div style="padding:8px;text-align:center;font-size:11px;font-weight:600;color:#64748B;text-transform:uppercase;">'+d+'</div>';});
+  h+='</div><div style="display:grid;grid-template-columns:repeat(7,1fr);">';
+  for(var i=0;i<firstDay;i++)h+='<div style="min-height:90px;border-right:1px solid #1E2535;border-bottom:1px solid #1E2535;background:#0F1117;"></div>';
+  for(var dd=1;dd<=daysInMonth;dd++){
+    var ds=calYear+'-'+String(calMonth+1).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+    var dj=DB.jobs.filter(function(j){return j.job_date===ds;});
+    var isT=new Date(calYear,calMonth,dd).getTime()===today.getTime();
+    var col=(firstDay+dd-1)%7,bR=col<6?'1px solid #1E2535':'none';
+    h+='<div style="min-height:90px;border-right:'+bR+';border-bottom:1px solid #1E2535;padding:6px;background:'+(isT?'rgba(74,222,128,.04)':'transparent')+'">';
+    h+='<div style="font-size:12px;font-weight:600;color:'+(isT?'#4ADE80':'#94A3B8')+';margin-bottom:4px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:'+(isT?'rgba(74,222,128,.15)':'transparent')+';">'+dd+'</div>';
+    dj.slice(0,3).forEach(function(j){var sc={Scheduled:'#FCD34D',Completed:'#4ADE80','In Progress':'#60A5FA',Cancelled:'#F87171'},c=sc[j.status]||'#94A3B8';h+='<div onclick="viewJob(\''+j.id+'\')" style="cursor:pointer;padding:2px 6px;border-radius:4px;background:'+c+'22;border-left:2px solid '+c+';margin-bottom:2px;font-size:10px;color:'+c+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(j.start_time?j.start_time+' ':'')+''+(j.client_name||j.title)+'</div>';});
+    if(dj.length>3)h+='<div style="font-size:10px;color:#475569;">+'+(dj.length-3)+' more</div>';
+    h+='</div>';
+  }
+  var rem=(7-((firstDay+daysInMonth)%7))%7;
+  for(var i2=0;i2<rem;i2++)h+='<div style="min-height:90px;border-right:1px solid #1E2535;border-bottom:1px solid #1E2535;background:#0F1117;"></div>';
+  h+='</div>';$('cal-grid').innerHTML=h;
+}
+function renderJobList(sf){
+  sf=sf||'';var isOwner=currentProfile&&currentProfile.role==='owner';
+  var rows=DB.jobs.filter(function(j){return!sf||j.status===sf;});rows.sort(function(a,b){return a.job_date>b.job_date?1:-1;});
+  var sc={Scheduled:'b-pending',Completed:'b-paid','In Progress':'b-partial',Cancelled:'b-overdue'};
+  $('sch-tbl').querySelector('tbody').innerHTML=rows.length?rows.map(function(j){
+    var acts='<button style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:#4ADE80;font-size:11px;padding:3px 8px;border-radius:20px;cursor:pointer;" onclick="viewJob(\''+j.id+'\')">View</button>';
+    if(isOwner)acts+=' <span style="color:#F87171;cursor:pointer;font-size:12px;" onclick="delRec(\'jobs\',\''+j.id+'\',\''+(j.client_name||j.title)+'\')">Del</span>';
+    return'<tr><td>'+fmtD(j.job_date)+'</td><td style="color:#94A3B8;font-size:12px;">'+(j.start_time||'—')+(j.end_time?' – '+j.end_time:'')+'</td><td style="font-weight:600;">'+(j.client_name||'—')+'</td><td>'+tag(j.service_type||'—')+'</td><td>'+(j.assigned_to||'—')+'</td><td><span class="badge '+(sc[j.status]||'b-pending')+'">'+j.status+'</span></td><td style="white-space:nowrap;">'+acts+'</td></tr>';
+  }).join(''):'<tr><td colspan="7" style="text-align:center;padding:36px;color:#475569;">No jobs found.</td></tr>';
+}
+function viewJob(id){
+  var j=DB.jobs.find(function(x){return x.id===id;});if(!j)return;
+  var sc={Scheduled:'#FCD34D',Completed:'#4ADE80','In Progress':'#60A5FA',Cancelled:'#F87171'},c=sc[j.status]||'#94A3B8';
+  $('job-modal-title').textContent=j.title||(j.client_name+' — '+fmtD(j.job_date));
+  $('job-modal-body').innerHTML='<div style="display:grid;gap:12px;"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="color:#94A3B8;font-size:13px;">Status</span><span class="badge" style="background:'+c+'22;color:'+c+';border:1px solid '+c+'44;">'+j.status+'</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8;font-size:13px;">Client</span><span style="font-weight:600;">'+(j.client_name||'—')+'</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8;font-size:13px;">Date</span><span>'+fmtD(j.job_date)+'</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8;font-size:13px;">Time</span><span>'+(j.start_time||'—')+(j.end_time?' – '+j.end_time:'')+'</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8;font-size:13px;">Assigned To</span><span>'+(j.assigned_to||'—')+'</span></div><div style="display:flex;justify-content:space-between;"><span style="color:#94A3B8;font-size:13px;">Address</span><span style="font-size:12px;color:#CBD5E1;">'+(j.address||'—')+'</span></div>'+(j.notes?'<div style="background:#1E2535;border-radius:8px;padding:10px 12px;font-size:12px;color:#94A3B8;">'+j.notes+'</div>':'')+'</div>';
+  var isOwner=currentProfile&&currentProfile.role==='owner';
+  $('job-modal-ftr').innerHTML='<button class="btn" onclick="closeJobModal()">Close</button>'+(j.status!=='Completed'?'<button class="btn btn-green" onclick="markJobComplete(\''+j.id+'\')">✓ Mark Complete</button>':'')+(isOwner?'<button class="btn" style="background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:#F87171;" onclick="delRec(\'jobs\',\''+j.id+'\',\''+(j.client_name||j.title)+'\');closeJobModal();">Delete</button>':'');
+  $('job-modal').classList.add('open');
+}
+function closeJobModal(){$('job-modal').classList.remove('open');}
+function markJobComplete(id){
+  var uid=currentProfile?currentProfile.id:null;
+  sbUpdate('jobs',id,{status:'Completed',updated_by:uid}).then(function(){var idx=DB.jobs.findIndex(function(j){return j.id===id;});if(idx>=0)DB.jobs[idx].status='Completed';return logAudit('UPDATE','jobs',id,'Job marked Completed',null,null);}).then(function(){closeJobModal();showToast('Job marked as completed');renderSchedule();}).catch(function(e){showToast('Error: '+e.message,'#EF4444');});
+}
+
+function renderPortalPage(){
+  var sel=$('portal-client-sel');
+  sel.innerHTML='<option value="">— Choose a client —</option>'+DB.clients.map(function(c){return'<option value="'+c.name+'">'+c.name+'</option>';}).join('');
+  $('portal-link-out').value='';
+  $('portal-preview').innerHTML='<div style="color:#475569;text-align:center;padding:32px;font-size:13px;">Select a client above to preview their portal</div>';
+}
+function generatePortalLink(){
+  var client=gv('portal-client-sel');if(!client){$('portal-link-out').value='';return;}
+  var statusFilter=gv('portal-status-sel')||'outstanding';
+  var encoded=btoa(encodeURIComponent(client));
+  var base=window.location.href.split('?')[0].split('#')[0];
+  $('portal-link-out').value=base+'?portal='+encoded+'&filter='+statusFilter;
+  renderPortalPreview(client,statusFilter);
+}
+function copyPortalLink(){
+  var link=gv('portal-link-out');if(!link){showToast('Select a client first','#EF4444');return;}
+  navigator.clipboard.writeText(link).then(function(){showToast('Link copied!');}).catch(function(){try{$('portal-link-out').select();document.execCommand('copy');showToast('Link copied!');}catch(e){showToast('Copy failed — select the link manually','#EF4444');}});
+}
+function renderPortalPreview(clientName,statusFilter){
+  statusFilter=statusFilter||'outstanding';
+  var invs=DB.invoices.filter(function(i){
+    if(i.client!==clientName)return false;
+    if(statusFilter==='outstanding')return i.status!=='Paid';
+    if(statusFilter==='overdue')return i.status==='Overdue';
+    if(statusFilter==='paid')return i.status==='Paid';
+    return true;
+  });
+  var total=invs.reduce(function(a,i){return a+(i.balance||0);},0);
+  var h='<div style="padding:14px 16px;background:#0F1117;display:flex;justify-content:space-between;align-items:center;border-radius:8px;margin-bottom:12px;"><div><div style="font-size:15px;font-weight:700;color:#fff;">'+clientName+'</div><div style="font-size:12px;color:#64748B;margin-top:3px;">'+invs.length+' outstanding invoice'+(invs.length!==1?'s':'')+'</div></div><div style="text-align:right;"><div style="font-size:11px;color:#64748B;">Total Outstanding</div><div style="font-size:20px;font-weight:700;color:#F87171;">'+fmt(total)+'</div></div></div>';
+  if(invs.length){invs.forEach(function(i){var dl=daysLate(i.due_date),isOv=i.status==='Overdue';h+='<div style="border:1px solid #1E2535;border-radius:10px;padding:14px 16px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;"><div><div style="font-weight:600;color:#fff;font-size:14px;">'+i.num+'</div><div style="margin-top:4px;">'+tag(i.service)+'</div></div><div style="text-align:right;"><div style="font-size:18px;font-weight:700;color:'+(isOv?'#F87171':'#FCD34D')+';">'+fmt(i.balance)+'</div><div style="font-size:11px;color:'+(isOv?'#F87171':'#64748B')+';">Due '+fmtD(i.due_date)+(isOv&&dl>0?' · '+dl+'d overdue':'')+'</div></div></div><button onclick="generatePDF(\''+i.id+'\')" style="width:100%;padding:8px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.3);color:#93C5FD;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;">📄 Download PDF</button></div>';});}
+  else{h+='<div style="border:1px solid #1E2535;border-radius:10px;padding:32px;text-align:center;color:#475569;font-size:13px;">✅ No outstanding invoices — all paid up!</div>';}
+  $('portal-preview').innerHTML=h;
+}
+function checkPortalLink(){
+  try{
+    var params=new URLSearchParams(window.location.search);
+    var portal=params.get('portal');if(!portal)return false;
+    var clientName=decodeURIComponent(atob(portal));
+    var filterParam=params.get('filter')||'outstanding';
+    var statusQuery='';
+    if(filterParam==='outstanding')statusQuery='&status=neq.Paid';
+    else if(filterParam==='overdue')statusQuery='&status=eq.Overdue';
+    else if(filterParam==='paid')statusQuery='&status=eq.Paid';
+    $('login-screen').style.display='none';$('app').style.display='flex';$('mob-nav').style.display='none';$('chat-btn').style.display='none';
+    $('main-sidebar').style.display='none';$('main-topbar').style.display='none';$('main-content').style.padding='24px 16px';
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});$('page-portal-view').classList.add('active');
+    $('portal-client-header').innerHTML='<div class="spinner"></div><div style="color:#64748B;font-size:13px;text-align:center;margin-top:8px;">Loading your invoices…</div>';
+    $('portal-invoices-list').innerHTML='';
+    sbGet('invoices','&client=eq.'+encodeURIComponent(clientName)+statusQuery).then(function(invs){
+      DB.invoices=invs||[];
+      var total=invs.reduce(function(a,i){return a+(i.balance||0);},0);
+      $('portal-client-header').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:18px;font-weight:700;color:#fff;">'+clientName+'</div><div style="font-size:13px;color:#64748B;margin-top:3px;">'+invs.length+' outstanding invoice'+(invs.length!==1?'s':'')+'</div></div><div style="text-align:right;"><div style="font-size:11px;color:#64748B;">Total Outstanding</div><div style="font-size:24px;font-weight:700;color:#F87171;">'+fmt(total)+'</div></div></div>';
+      if(!invs.length){$('portal-invoices-list').innerHTML='<div style="background:#161B27;border:1px solid #1E2535;border-radius:12px;padding:40px;text-align:center;color:#64748B;font-size:14px;">✅ You have no outstanding invoices — all caught up!</div>';return;}
+      var h='';
+      invs.forEach(function(i){
+        var dl=daysLate(i.due_date),isOv=i.status==='Overdue';
+        h+='<div style="background:#161B27;border:1px solid '+(isOv?'rgba(239,68,68,.3)':'#1E2535')+';border-radius:12px;padding:18px 20px;margin-bottom:12px;">';
+        h+='<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">';
+        h+='<div><div style="font-size:15px;font-weight:700;color:#fff;">'+i.num+'</div><div style="margin-top:5px;">'+tag(i.service)+'</div><div style="font-size:12px;color:#64748B;margin-top:5px;">Date: '+fmtD(i.inv_date)+'</div></div>';
+        h+='<div style="text-align:right;"><div style="font-size:22px;font-weight:700;color:'+(isOv?'#F87171':'#FCD34D')+';">'+fmt(i.balance)+'</div><div style="font-size:12px;color:'+(isOv?'#F87171':'#64748B')+';">Due '+fmtD(i.due_date)+(isOv&&dl>0?' · '+dl+'d overdue':'')+'</div>'+(i.paid>0?'<div style="font-size:11px;color:#4ADE80;">'+fmt(i.paid)+' paid</div>':'')+'</div></div>';
+        h+='<button onclick="generatePDF(\''+i.id+'\')" style="width:100%;padding:10px;background:linear-gradient(135deg,#22C55E,#16A34A);border:none;color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;">📄 Download Invoice PDF</button></div>';
+      });
+      $('portal-invoices-list').innerHTML=h;
+    }).catch(function(){$('portal-invoices-list').innerHTML='<div style="text-align:center;color:#F87171;padding:32px;font-size:13px;">Could not load invoices. Please try again.</div>';});
+    return true;
+  }catch(e){return false;}
+}
+
+function generatePDF(invId){
+  var inv=DB.invoices.find(function(i){return i.id===invId;});if(!inv){showToast('Invoice not found','#EF4444');return;}
+  var client=DB.clients?DB.clients.find(function(c){return c.name===inv.client;}):null;
+  var win=window.open('','_blank');
+  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>Invoice '+inv.num+'</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#fff;color:#1a1a1a;font-size:14px;padding:40px;}.hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:40px;padding-bottom:24px;border-bottom:2px solid #f0f0f0;}.ln{font-size:22px;font-weight:700;color:#0F6E56;}.ls{font-size:13px;color:#888;margin-top:2px;}.lc{font-size:12px;color:#666;margin-top:10px;line-height:1.7;}.it{font-size:28px;font-weight:700;color:#0F6E56;text-align:right;}.in{font-size:14px;color:#888;margin-top:4px;text-align:right;}.is{display:inline-block;margin-top:8px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:600;}.sP{background:#E1F5EE;color:#0F6E56;}.sPe{background:#FFF8E7;color:#B45309;}.sO{background:#FEF2F2;color:#DC2626;}.sPa{background:#EFF6FF;color:#1D4ED8;}.bs{display:flex;justify-content:space-between;margin-bottom:36px;}.bb h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#888;margin-bottom:8px;}.bb p{font-size:14px;line-height:1.7;}.ds{display:flex;gap:32px;}.di h4{font-size:11px;text-transform:uppercase;color:#888;margin-bottom:4px;}.di p{font-size:14px;font-weight:600;}table{width:100%;border-collapse:collapse;margin-bottom:24px;}th{padding:10px 14px;text-align:left;font-size:11px;text-transform:uppercase;color:#888;border-bottom:2px solid #f0f0f0;}th.r{text-align:right;}td{padding:14px;border-bottom:1px solid #f8f8f8;font-size:14px;}td.r{text-align:right;}.tt{margin-left:auto;width:260px;}.tr{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:#666;}.tr.tot{padding:12px 0;border-top:2px solid #0F6E56;font-size:16px;font-weight:700;color:#1a1a1a;}.tr.gr{color:#0F6E56;}.nt{margin-top:32px;padding:16px 20px;background:#f8fdf8;border-left:3px solid #0F6E56;border-radius:0 8px 8px 0;}.nt h4{font-size:11px;text-transform:uppercase;color:#888;margin-bottom:6px;}.nt p{font-size:13px;color:#444;line-height:1.6;}.ft{margin-top:48px;padding-top:20px;border-top:1px solid #f0f0f0;display:flex;justify-content:space-between;}.ft p{font-size:12px;color:#aaa;}.ty{font-size:13px;font-weight:600;color:#0F6E56;}@media print{body{padding:20px;}}</style></head><body>';
+  var smap={'Paid':'sP','Pending':'sPe','Overdue':'sO','Partial':'sPa'};
+  html+='<div class="hdr"><div><div class="ln">🌸 Orchid Signature</div><div class="ls">Cleaning Co.</div><div class="lc">Brooklyn, Ohio<br>orchidsignaturecleaning.com</div></div><div><div class="it">INVOICE</div><div class="in">'+inv.num+'</div><div style="text-align:right;"><span class="is '+(smap[inv.status]||'sPe')+'">'+inv.status+'</span></div></div></div>';
+  html+='<div class="bs"><div class="bb"><h4>Bill To</h4><p><strong>'+(inv.client||'—')+'</strong>'+(client&&client.email?'<br>'+client.email:'')+(client&&client.phone?'<br>'+client.phone:'')+(client&&client.address?'<br>'+client.address:'')+'</p></div><div class="ds"><div class="di"><h4>Invoice Date</h4><p>'+fmtD(inv.inv_date)+'</p></div><div class="di"><h4>Due Date</h4><p>'+fmtD(inv.due_date)+'</p></div></div></div>';
+  html+='<table><thead><tr><th>Description</th><th>Service</th><th class="r">Amount</th></tr></thead><tbody><tr><td>'+(inv.notes||'Cleaning Services')+'</td><td>'+(inv.service||'—')+'</td><td class="r">'+fmt(inv.amount)+'</td></tr>'+(inv.tax>0?'<tr><td colspan="2" style="color:#888;">Tax</td><td class="r">'+fmt(inv.tax)+'</td></tr>':'')+'</tbody></table>';
+  html+='<div class="tt"><div class="tr"><span>Subtotal</span><span>'+fmt(inv.amount)+'</span></div>'+(inv.tax>0?'<div class="tr"><span>Tax</span><span>'+fmt(inv.tax)+'</span></div>':'')+(inv.paid>0?'<div class="tr gr"><span>Amount Paid</span><span>− '+fmt(inv.paid)+'</span></div>':'')+'<div class="tr tot"><span>Total Due</span><span>'+fmt(inv.balance)+'</span></div></div>';
+  if(inv.notes)html+='<div class="nt"><h4>Notes</h4><p>'+inv.notes+'</p></div>';
+  html+='<div class="ft"><p>Thank you for choosing Orchid Signature Cleaning Co.</p><p class="ty">Questions? Contact us anytime.</p></div>';
+  html+='<div style="text-align:center;margin-top:20px;"><button onclick="window.print()" style="padding:10px 28px;background:#0F6E56;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">🖨 Print / Save as PDF</button></div></body></html>';
+  win.document.write(html);win.document.close();
+}
+
+function toggleChat(){
+  chatOpen=!chatOpen;var panel=$('chat-panel');panel.style.display=chatOpen?'flex':'none';
+  if(chatOpen){$('chat-badge').style.display='none';loadMessages();startChatPoll();$('chat-input').focus();}else{stopChatPoll();}
+}
+function startChatPoll(){if(chatPoll)clearInterval(chatPoll);chatPoll=setInterval(loadMessages,4000);}
+function stopChatPoll(){if(chatPoll){clearInterval(chatPoll);chatPoll=null;}}
+function loadMessages(){
+  sbGet('messages','&limit=50&order=created_at.asc').then(function(msgs){
+    DB.messages=msgs||[];renderMessages();$('chat-status').textContent=DB.messages.length?'Active':'No messages yet';
+    if(!chatOpen&&DB.messages.length>lastMsgCount&&lastMsgCount>0){var b=$('chat-badge');b.style.display='flex';b.style.alignItems='center';b.style.justifyContent='center';b.textContent=DB.messages.length-lastMsgCount;}
+    lastMsgCount=DB.messages.length;
+  }).catch(function(){});
+}
+function renderMessages(){
+  var c=$('chat-messages'),atB=c.scrollHeight-c.scrollTop-c.clientHeight<60;
+  c.innerHTML=DB.messages.map(function(m){var isMe=currentProfile&&m.sender_id===currentProfile.id,time=new Date(m.created_at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return'<div style="display:flex;flex-direction:column;align-items:'+(isMe?'flex-end':'flex-start')+';"><div style="font-size:10px;color:#475569;margin-bottom:2px;">'+(isMe?'You':m.sender_name)+' · '+time+'</div><div style="max-width:80%;padding:8px 12px;border-radius:'+(isMe?'12px 12px 2px 12px':'12px 12px 12px 2px')+';background:'+(isMe?'linear-gradient(135deg,#22C55E,#16A34A)':'#1E2535')+';color:#fff;font-size:13px;line-height:1.4;word-break:break-word;">'+m.body+'</div></div>';}).join('');
+  if(atB||DB.messages.length<=5)c.scrollTop=c.scrollHeight;
+}
+function sendMessage(){
+  var input=$('chat-input'),body=(input.value||'').trim();if(!body)return;input.value='';
+  sbInsert('messages',{sender_id:currentProfile?currentProfile.id:null,sender_name:currentProfile?currentProfile.full_name:'Unknown',body:body}).then(function(res){DB.messages.push(res[0]);renderMessages();}).catch(function(){showToast('Failed to send','#EF4444');input.value=body;});
+}
+
+function wsSheet(h,r){var s=XLSX.utils.aoa_to_sheet([h].concat(r));s['!cols']=h.map(function(c){return{wch:Math.max(c.length+4,14)};});return s;}
+function getActiveInvoices(){
+  var srch=($('inv-search')||{value:''}).value.toLowerCase();
+  var sf=($('i-sf')||{value:''}).value;
+  var mf=($('i-mf')||{value:''}).value;
+  return DB.invoices.filter(function(i){
+    var ms=!srch||(i.client||'').toLowerCase().indexOf(srch)>=0||(i.num||'').toLowerCase().indexOf(srch)>=0;
+    var fs=!sf||i.status===sf;
+    var iDate=i.inv_date||i.due_date||'';
+    var mfs=!mf||iDate.slice(5,7)===mf;
+    return ms&&fs&&mfs;
+  });
+}
+function exportSheet(){
+  var d=new Date().toISOString().slice(0,10),wb=XLSX.utils.book_new();
+  if(currentPage==='invoices'){var sf=($('i-sf')||{value:''}).value;var filtInv=getActiveInvoices();var sheetLabel=sf?sf+' Invoices':'Invoices';XLSX.utils.book_append_sheet(wb,wsSheet(['Invoice #','Client','Service','Date','Due','Total','Paid','Balance','Status','By'],filtInv.map(function(i){return[i.num,i.client,i.service,i.inv_date,i.due_date,i.total,i.paid,i.balance,i.status,i.created_by_name||''];})),sheetLabel);}
+  else if(currentPage==='payments'){
+    var pmf=($('pay-mf')||{value:''}).value,pmet=($('pay-met')||{value:''}).value,psrch=($('pay-search')||{value:''}).value.toLowerCase(),pimf=($('pay-imf')||{value:''}).value;
+    var filtPay=DB.payments.filter(function(p){var ms=!psrch||(p.client||'').toLowerCase().indexOf(psrch)>=0;var mfs=!pmf||(p.date||'').slice(5,7)===pmf;var mets=!pmet||p.method===pmet;var imfs=!pimf||(p.inv_date||'').slice(5,7)===pimf;return ms&&mfs&&mets&&imfs;});
+    XLSX.utils.book_append_sheet(wb,wsSheet(['Pay Date','Inv Date','Client','Invoice','Method','Amount','Fee','Net','By'],filtPay.map(function(p){return[p.date,p.inv_date||'',p.client,p.inv_ref,p.method,p.amount,p.fee,p.net,p.created_by_name||''];})),'Payments');}
+  else if(currentPage==='expenses'){
+    var ecf=($('e-sf')||{value:''}).value,emf=($('e-mf')||{value:''}).value;
+    var filtExp=DB.expenses.filter(function(e){return(!ecf||e.category===ecf)&&(!emf||(e.date||'').slice(5,7)===emf);});
+    XLSX.utils.book_append_sheet(wb,wsSheet(['Date','Vendor','Category','Desc','Amount','Tax Ded','By'],filtExp.map(function(e){return[e.date,e.vendor,e.category,e.description,e.amount,e.tax_ded,e.created_by_name||''];})),'Expenses');}
+  else if(currentPage==='clients')XLSX.utils.book_append_sheet(wb,wsSheet(['Name','Phone','Email','Address','Service','Status','Notes'],DB.clients.map(function(c){return[c.name,c.phone,c.email,c.address,c.service_type,c.status,c.notes];})),'Clients');
+  else if(currentPage==='units'){
+    var usf=($('units-sf')||{value:''}).value;
+    var umf=($('units-mf')||{value:''}).value;
+    var upf=($('units-pf')||{value:''}).value;
+    var usrch=($('units-search')||{value:''}).value.toLowerCase();
+    var filtUnits=DB.units.filter(function(u){
+      var ms=!usrch||(u.property_name||'').toLowerCase().indexOf(usrch)>=0||(u.unit_num||'').toLowerCase().indexOf(usrch)>=0;
+      var fs=!usf||u.status===usf;
+      var dateField=u.date_requested||u.date_cleaned||u.move_in_date||'';
+      var month=dateField?dateField.slice(5,7):'';
+      var mfs=!umf||month===umf;
+      var pfs=!upf||(u.property_name||'')===upf;
+      return ms&&fs&&mfs&&pfs;
+    });
+    var months=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var sheetLabel=(umf?months[parseInt(umf)]+' ':'')+(upf?upf+' ':'')+'Units';
+    XLSX.utils.book_append_sheet(wb,wsSheet(['Property Name','Work Order #','Unit #','Unit Size','Move In Date','Date Requested','Date Cleaned','Requested Via','Status','Comments'],filtUnits.map(function(u){return[u.property_name,u.work_order,u.unit_num,u.unit_size,u.move_in_date,u.date_requested,u.date_cleaned,u.requested_via,u.status,u.comments];})),sheetLabel.trim()||'Units');}
+  else if(currentPage==='payroll'){
+    var prPeriod=($('pr-sf')||{value:''}).value;
+    var filtPr=DB.payroll.filter(function(p){return!prPeriod||p.period===prPeriod;});
+    XLSX.utils.book_append_sheet(wb,wsSheet(['Employee','Role','Period','Hours','Gross','Ded','Net','By'],filtPr.map(function(p){return[p.name,p.role,p.period,p.hours,p.gross,p.ded,p.net,p.created_by_name||''];})),prPeriod?prPeriod+' Payroll':'Payroll');}
+  else if(currentPage==='schedule')XLSX.utils.book_append_sheet(wb,wsSheet(['Date','Title','Client','Service','Assigned','Status'],DB.jobs.map(function(j){return[j.job_date,j.title,j.client_name,j.service_type,j.assigned_to,j.status];})),'Schedule');
+  else if(currentPage==='recurring')XLSX.utils.book_append_sheet(wb,wsSheet(['Client','Service','Amount','Frequency','Next Due','Status'],DB.recurring.map(function(r){return[r.client_name,r.service_type,r.amount,r.frequency,r.next_due,r.status];})),'Recurring');
+  else{exportAll();return;}
+  var sf=currentPage==='invoices'?($('i-sf')||{value:''}).value:'';
+  var fname='Orchid_'+(sf?sf+'_':'')+currentPage+'_'+d+'.xlsx';
+  XLSX.writeFile(wb,fname);showToast('Exported'+(sf?' ('+sf+' only)':''));
+}
+function exportAll(){
+  var d=new Date().toISOString().slice(0,10),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Invoice #','Client','Service','Date','Due','Total','Paid','Balance','Status','By'],DB.invoices.map(function(i){return[i.num,i.client,i.service,i.inv_date,i.due_date,i.total,i.paid,i.balance,i.status,i.created_by_name||''];})),'Invoices');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Date','Client','Invoice','Method','Amount','Fee','Net','By'],DB.payments.map(function(p){return[p.date,p.client,p.inv_ref,p.method,p.amount,p.fee,p.net,p.created_by_name||''];})),'Payments');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Date','Vendor','Category','Desc','Amount','Tax Ded','By'],DB.expenses.map(function(e){return[e.date,e.vendor,e.category,e.description,e.amount,e.tax_ded,e.created_by_name||''];})),'Expenses');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Name','Phone','Email','Address','Service','Status','Notes'],DB.clients.map(function(c){return[c.name,c.phone,c.email,c.address,c.service_type,c.status,c.notes];})),'Clients');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Property Name','Work Order #','Unit #','Unit Size','Move In Date','Date Requested','Date Cleaned','Requested Via','Status','Comments'],DB.units.map(function(u){return[u.property_name,u.work_order,u.unit_num,u.unit_size,u.move_in_date,u.date_requested,u.date_cleaned,u.requested_via,u.status,u.comments];})),'Units');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Employee','Role','Period','Hours','Gross','Ded','Net','By'],DB.payroll.map(function(p){return[p.name,p.role,p.period,p.hours,p.gross,p.ded,p.net,p.created_by_name||''];})),'Payroll');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Date','Title','Client','Service','Assigned','Status'],DB.jobs.map(function(j){return[j.job_date,j.title,j.client_name,j.service_type,j.assigned_to,j.status];})),'Schedule');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Client','Service','Amount','Frequency','Next Due','Status'],DB.recurring.map(function(r){return[r.client_name,r.service_type,r.amount,r.frequency,r.next_due,r.status];})),'Recurring');
+  XLSX.utils.book_append_sheet(wb,wsSheet(['Time','User','Action','Table','Record'],DB.audit.map(function(a){return[fmtDT(a.created_at),a.user_name,a.action,a.table_name||'',a.record_summary||''];})),'Audit Log');
+  XLSX.writeFile(wb,'OrchidSignatureCleaning_'+d+'.xlsx');showToast('Full workbook exported!');
+}
+
+// ── INIT ──
+(function(){
+  try{var s=localStorage.getItem('orchid_remember');if(s){var d=JSON.parse(s);if(d.email)$('li-email').value=d.email;if(d.pass)$('li-pass').value=d.pass;if(d.email&&d.pass)$('remember-me').checked=true;}}catch(e){}
+  checkPortalLink();
+})();
+</script>
+</body>
+</html>
